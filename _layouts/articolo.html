@@ -1,0 +1,54 @@
+<!doctype html>
+{% assign mesi = "gennaio,febbraio,marzo,aprile,maggio,giugno,luglio,agosto,settembre,ottobre,novembre,dicembre" | split: "," %}{% assign m = page.date | date: "%-m" | minus: 1 %}
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }} · Storytape</title>
+<meta name="description" content="{{ page.description }}">
+<meta name="theme-color" content="#EF8644">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="{{ site.url }}{{ page.url }}">
+<link rel="alternate" type="application/rss+xml" title="Storytape" href="/feed.xml">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{ site.url }}{{ page.url }}">
+<meta property="og:image" content="{{ site.url }}{% if page.immagine %}{{ page.immagine }}{% else %}/img/icona-192.png{% endif %}">
+<link rel="stylesheet" href="/assets/sito.css">
+</head>
+<body>
+<header class="band">
+  <div class="bar">
+    <a class="brand" href="/"><img src="/img/icona-64.png" width="40" height="40" alt="">Storytape</a>
+    <nav><a href="/#come">Come funziona</a><a href="/articoli/">Articoli</a><a class="cta" href="https://play.google.com/store/apps/details?id=it.storytape" rel="noopener">Scarica</a></nav>
+  </div>
+  <div class="head">
+    <span class="tw">{% if page.tipo == "novità" %}Novità{% else %}Divulgazione{% endif %} · {{ page.date | date: "%-d" }} {{ mesi[m] }} {{ page.date | date: "%Y" }}</span>
+    <h1>{{ page.title }}</h1>
+    {% if page.description %}<p>{{ page.description }}</p>{% endif %}
+  </div>
+</header>
+<main>
+  <article class="art-body">
+{{ content }}
+  </article>
+  <aside class="cassetta">
+    <div>
+      <b>Storytape per Android</b>
+      <p>Audiolibri come cassette: li scegli dallo scaffale, giri la custodia e premi play. Gratis, senza pubblicità, senza account.</p>
+      <a href="https://play.google.com/store/apps/details?id=it.storytape" rel="noopener">Scarica da Google Play</a>
+    </div>
+  </aside>
+  <nav class="vicini" aria-label="Altri articoli">
+    {% if page.previous %}<a href="{{ page.previous.url }}"><small>Articolo precedente</small><b>{{ page.previous.title }}</b></a>{% endif %}
+    {% if page.next %}<a class="dopo" href="{{ page.next.url }}"><small>Articolo successivo</small><b>{{ page.next.title }}</b></a>{% endif %}
+  </nav>
+</main>
+<footer>
+  <span>© 2026 Storytape · un progetto indipendente di Davide</span>
+  <nav><a href="/articoli/">Tutti gli articoli</a><a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a><a href="mailto:greatdave902@gmail.com">Contatti</a></nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+---
+title: Articoli
+---
+<!doctype html>
+{% assign mesi = "gennaio,febbraio,marzo,aprile,maggio,giugno,luglio,agosto,settembre,ottobre,novembre,dicembre" | split: "," %}
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il quaderno di Storytape · Articoli</title>
+<meta name="description" content="Concetti spiegati semplici, storie dietro ai libri e le novità di Storytape: nuove versioni, nuove voci e nuove collaborazioni.">
+<meta name="theme-color" content="#EF8644">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="canonical" href="{{ site.url }}/articoli/">
+<link rel="alternate" type="application/rss+xml" title="Storytape" href="/feed.xml">
+<link rel="stylesheet" href="/assets/sito.css">
+</head>
+<body>
+<header class="band">
+  <div class="bar">
+    <a class="brand" href="/"><img src="/img/icona-64.png" width="40" height="40" alt="">Storytape</a>
+    <nav><a href="/#come">Come funziona</a><a href="/#fonti">Le fonti</a><a class="cta" href="https://play.google.com/store/apps/details?id=it.storytape" rel="noopener">Scarica</a></nav>
+  </div>
+  <div class="head">
+    <span class="tw">Il quaderno di Storytape</span>
+    <h1>Articoli</h1>
+    <p>Concetti spiegati semplici, le storie dietro ai libri e le novità di Storytape: nuove versioni, nuove voci, nuove collaborazioni.</p>
+  </div>
+</header>
+<main class="elenco">
+  <div class="filtri" role="group" aria-label="Filtra gli articoli">
+    <button class="on" data-f="tutti">Tutti</button><button data-f="divulgazione">Divulgazione</button><button data-f="novità">Novità</button>
+  </div>
+  <div class="arts">
+    {% for post in site.posts %}{% assign m = post.date | date: "%-m" | minus: 1 %}
+    <a class="art" href="{{ post.url }}" data-tipo="{% if post.tipo == 'novità' %}novità{% else %}divulgazione{% endif %}">
+      <span class="tw">{% if post.tipo == "novità" %}Novità{% else %}Divulgazione{% endif %} · {{ post.date | date: "%-d" }} {{ mesi[m] }} {{ post.date | date: "%Y" }}</span>
+      <b>{{ post.title }}</b>
+      <p>{{ post.description }}</p>
+      <i><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="vuoto" hidden>Ancora niente qui. Torna presto.</p>
+</main>
+<footer>
+  <span>© 2026 Storytape · un progetto indipendente di Davide</span>
+  <nav><a href="/">Home</a><a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a><a href="mailto:greatdave902@gmail.com">Contatti</a></nav>
+</footer>
+<script>
+{
+  const bs=[...document.querySelectorAll('.filtri button')], cards=[...document.querySelectorAll('.art')], vuoto=document.querySelector('.vuoto');
+  const show=f=>{let n=0;cards.forEach(c=>{const ok=f==='tutti'||c.dataset.tipo===f;c.hidden=!ok;if(ok)n++});vuoto.hidden=n>0;bs.forEach(b=>b.classList.toggle('on',b.dataset.f===f))};
+  bs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.f)));
+  show('tutti');
+}
+</script>
+</body>
+</html>

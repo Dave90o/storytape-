@@ -1,83 +1,842 @@
+---
+# Questa riga e quella dopo servono a GitHub Pages per inserire gli ultimi articoli.
+---
 <!doctype html>
-<html lang="en">
+<html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Storytape · Privacy Policy</title>
-<meta name="description" content="Privacy policy of the Storytape audiobook app for Android.">
+<title>Storytape · Audiolibri come cassette, per Android</title>
+<meta name="description" content="Storytape è un lettore di audiolibri per Android che funziona come un mangianastri: scegli la cassetta dallo scaffale, giri la custodia, premi play. Gratis, senza pubblicità e senza account.">
+<meta name="theme-color" content="#EF8644">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://storytape.it/">
+<meta property="og:title" content="Storytape · Audiolibri come cassette">
+<meta property="og:description" content="Un lettore di audiolibri per Android che funziona come un mangianastri. Gratis, senza pubblicità, senza account.">
+<meta property="og:url" content="https://storytape.it/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://storytape.it/img/icona-192.png">
+<link rel="preload" href="fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root { --bg: #f4f1ea; --ink: #1d2333; --mute: #5d5a52; --line: #d9d3c6; --accent: #b3261e; --link: #1f4fa0; }
-@media (prefers-color-scheme: dark) { :root { --bg: #12151c; --ink: #e8e4da; --mute: #a29d91; --line: #2c3240; --accent: #e5574b; --link: #8fb4ff; } }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-main { max-width: 720px; margin: 0 auto; padding: 40px 20px 64px; }
-.brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .5px; }
-.brand svg { color: var(--accent); }
-nav { margin: 16px 0 8px; font-size: 14px; color: var(--mute); }
-nav a { color: var(--link); }
-section { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 8px; }
-h1 { font-size: 26px; line-height: 1.25; margin: 24px 0 4px; }
-h2 { font-size: 17px; margin: 28px 0 4px; }
-p { margin: 0 0 12px; }
-.upd { color: var(--mute); font-size: 14px; }
-.intro { font-size: 17px; }
-a { color: var(--link); overflow-wrap: anywhere; }
+@font-face{font-family:"Permanent Marker";src:url(fonts/permanent-marker.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Special Elite";src:url(fonts/special-elite.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Roboto";src:url(fonts/roboto.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+:root{
+  --o1:#F7B072; --o2:#EF8644; --o3:#E2622A;
+  --ink:#2B1A10; --ink2:#5C3A22; --navy:#1D2741; --navy2:#151C30; --cream:#FFF3E3;
+  --pastel:#F6EBB5; --hl:#F6A04A;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --marker:"Permanent Marker","Comic Sans MS",cursive;
+  --type:"Special Elite","Courier New",monospace;
+  --sans:"Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --H:min(42vh,29vw);
+}
+@media (max-width:767px){:root{--H:min(58vw,36svh)}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--o3);color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;background:linear-gradient(180deg,var(--o1) 0,var(--o2) 100vh,var(--o2) 60%,var(--o3) 100%)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg,img{display:block}
+.lbl{font-family:var(--sans);font-weight:600;font-size:11px;line-height:1;letter-spacing:.12em;text-transform:uppercase}
+.tw{font-family:var(--type);font-weight:400;letter-spacing:.04em}
+.mk{font-family:var(--marker);font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+.box{display:inline-flex;align-items:center;height:24px;padding:0 10px;border:1.5px solid var(--ink)}
+
+/* dischi sullo sfondo, come nelle immagini dello store */
+.disc{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.10) 0 26%,rgba(0,0,0,.05) 26.5% 28%,rgba(255,255,255,.06) 28.5% 100%)}
+
+/* barra in alto */
+.top{position:absolute;top:0;left:0;right:0;height:84px;padding:0 32px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;z-index:30}
+.brand{display:inline-flex;align-items:center;gap:12px;font-family:var(--marker);font-size:24px;letter-spacing:.02em;text-transform:uppercase;justify-self:start;color:var(--ink)}
+.brand img{width:40px;height:40px;border-radius:10px;box-shadow:0 4px 10px -4px rgba(60,25,5,.45)}
+.menu{display:flex;gap:30px}
+.menu a{position:relative;padding:6px 0}
+.menu a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.menu a:hover::after{transform:scaleX(1)}
+.cta{justify-self:end;height:40px;padding:0 18px;border-radius:999px;background:var(--navy);color:var(--cream);display:inline-flex;align-items:center;gap:9px}
+.cta svg{width:13px;height:13px}
+
+/* HERO: lo scaffale */
+#hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:100px 0 72px;overflow:hidden}
+#hero .disc.a{width:70vw;height:70vw;right:-26vw;top:-22vw}
+#hero .disc.b{width:44vw;height:44vw;left:-18vw;bottom:-14vw}
+.intro{position:relative;text-align:center;display:grid;justify-items:center;gap:12px;margin-bottom:24px;padding:0 20px}
+.intro .tw{font-size:15px;color:var(--ink2)}
+.intro h1{font-family:var(--marker);font-weight:400;font-size:clamp(30px,3.6vw,52px);line-height:1.06;text-transform:uppercase;letter-spacing:.01em}
+.intro p{font-size:17px;line-height:1.5;color:var(--ink2);max-width:54ch}
+.tabs{position:relative;display:flex;z-index:3;padding-left:1.5px}
+.tab{position:relative;z-index:1;height:26px;padding:0 12px;border:1.5px solid var(--ink);margin-left:-1.5px;white-space:nowrap;transition:color .45s}
+.tab.on{color:var(--cream)}
+.ind{position:absolute;left:0;top:0;height:26px;width:0;background:var(--ink);z-index:0;transition:width .6s var(--ease),transform .6s var(--ease)}
+.shelf{position:relative;width:100%;height:calc(var(--H) + 80px);perspective:2200px;perspective-origin:50% 50%;touch-action:pan-y;margin-top:4px;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.tape{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;will-change:transform;cursor:pointer}
+.face{position:absolute;top:calc(var(--H) / -2);height:var(--H);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px;overflow:hidden}
+.face::after{content:"";position:absolute;inset:0;background:#2a1205;opacity:var(--shade,0);pointer-events:none;z-index:3}
+.sp{width:var(--ws);left:calc(var(--ws) / -2);transform:translateZ(calc(var(--d) / 2));background:linear-gradient(180deg,var(--a),var(--b));display:flex;flex-direction:column;align-items:center;padding:calc(var(--ws)*.2) 0 calc(var(--ws)*.22);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(43,26,16,.12)}
+.sp::before,.cv::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(112deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,0) 26%,rgba(255,255,255,0) 52%,rgba(255,255,255,.16) 57%,rgba(255,255,255,0) 64%)}
+.sp .th{width:calc(var(--ws)*.68);height:calc(var(--ws)*.68);border-radius:2px;flex:none}
+.sp .st{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:calc(var(--ws)*.27);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(var(--H)*.5);margin-top:calc(var(--ws)*.28)}
+.sp .sa{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--type);font-style:normal;font-size:calc(var(--ws)*.2);letter-spacing:.06em;white-space:nowrap;opacity:.7;margin-top:auto}
+.sp .sm{width:calc(var(--ws)*.6);margin-top:calc(var(--ws)*.3);fill:none;stroke:currentColor;stroke-width:1.6;opacity:.55;flex:none}
+.cv{width:var(--d);left:calc(var(--d) / -2);transform:rotateY(90deg) translateZ(calc(var(--ws) / 2));box-shadow:0 30px 60px -26px rgba(80,30,5,.6)}
+.cv>svg{width:100%;height:100%}
+.cv::before{box-shadow:inset 4px 0 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(43,26,16,.12)}
+
+.ring{position:absolute;left:calc(50% - var(--d) / 2 - 6px);top:calc(50% + var(--H) * .36);width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--navy);color:var(--cream);display:grid;place-items:center;transform:scale(0);z-index:500;box-shadow:0 6px 16px -6px rgba(29,39,65,.6)}
+.ring svg{width:13px;height:13px;margin-left:2px}
+
+.cap-row{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:clamp(8px,3vw,40px);margin-top:20px;width:100%;padding:0 14px}
+.caption{display:grid;justify-items:center;gap:9px;pointer-events:none;width:min(78vw,620px)}
+.m{overflow:hidden;position:relative;width:100%}
+.m>span{display:block}
+.caption .m{text-align:center}
+.caption .m>span+span{position:absolute;left:0;top:0;width:100%}
+.c-title{font-family:var(--marker);font-size:30px;line-height:1.2;text-transform:uppercase}
+.c-sub{font-family:var(--type);font-size:15px;color:var(--ink2)}
+.c-cat{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.arrow{width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--ink)}
+.arrow svg{width:22px;height:11px}
+.hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;color:var(--ink2)}
+.hint i{display:block;width:44px;height:1.5px;background:currentColor;transform-origin:left;animation:hint 2.4s var(--ease) infinite}
+@keyframes hint{0%{transform:scaleX(0)}55%{transform:scaleX(1);transform-origin:left}56%{transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+
+/* cursore */
+.cur{position:fixed;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;z-index:100;pointer-events:none;display:none;transition:opacity .25s}
+@media (pointer:fine){.cur{display:block}#hero,#hero *{cursor:none}}
+.cur.off{opacity:0}
+.cur .rg{position:absolute;inset:0;border:2px solid var(--ink);border-radius:50%;transition:transform .5s var(--ease),background-color .4s,border-color .4s}
+.cur .dt{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--ink);transition:transform .4s var(--ease)}
+.cur .lb{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--cream);font:400 12px/1 var(--marker);letter-spacing:.06em;transform:scale(0);transition:transform .45s var(--ease)}
+.cur.spine .rg{transform:scale(.72)}
+.cur.btn .rg{transform:scale(.55)}
+.cur.btn .dt{transform:scale(0)}
+.cur.open .rg{transform:scale(1.75);background:var(--navy);border-color:var(--navy)}
+.cur.open .dt{transform:scale(0)}
+.cur.open .lb{transform:scale(1)}
+
+/* scheda del libro: è il retro della custodia */
+.detail{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,var(--a,#F6EBB5),var(--b,#F4D3D6));visibility:hidden;display:grid;grid-template-columns:1fr 1fr;gap:4vw;padding:110px 6vw 56px 7vw;align-items:center}
+.d-close{position:absolute;left:32px;top:30px;z-index:2}
+.d-brand{position:absolute;top:0;left:0;right:0;height:88px;display:grid;place-items:center;pointer-events:none}
+.d-brand .brand{justify-self:center}
+.d-left{display:grid;gap:18px;max-width:540px;align-content:center}
+.d-sub{font-family:var(--type);font-size:15px;color:var(--ink2)}
+.d-title{font-family:var(--marker);font-weight:400;font-size:clamp(40px,4.8vw,74px);line-height:1.04;text-transform:uppercase}
+.d-meta{color:var(--ink2)}
+.d-syn{font-size:18px;line-height:1.55;max-width:44ch}
+.d-note{font-family:var(--type);font-size:14px;line-height:1.55;color:var(--ink2);max-width:48ch}
+.d-btn{height:48px;padding:0 22px;border-radius:999px;background:var(--navy);color:var(--cream);display:inline-flex;align-items:center;gap:10px;margin-top:6px}
+.d-poster{height:min(100%,76vh);aspect-ratio:474/740;justify-self:center;align-self:center;filter:drop-shadow(0 30px 40px rgba(80,30,5,.25))}
+.d-poster svg{width:100%;height:100%}
+
+/* COME FUNZIONA: le schermate vere, guidate dallo scroll */
+.panel{margin:0 14px 14px;border-radius:28px;background:var(--navy);color:var(--cream);position:relative;overflow:hidden}
+#come{height:440vh;overflow:visible;background:linear-gradient(180deg,var(--navy) 0,var(--navy2) 100%)}
+.ride-in{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(280px,1fr) 1fr;align-items:center;gap:4vw;padding:0 6vw;overflow:hidden;border-radius:28px}
+.r-copy{position:relative;z-index:2;display:grid;gap:16px;max-width:460px}
+.r-copy>.tw{color:var(--hl);font-size:15px}
+.roll{position:relative;overflow:hidden;font-family:var(--marker);font-size:clamp(64px,8vw,120px);line-height:1.1;height:1.1em;color:var(--hl)}
+.roll span{position:absolute;left:0;top:0;white-space:nowrap;transition:transform .55s var(--ease),opacity .55s}
+.r-title{font-family:var(--marker);font-size:clamp(30px,3.2vw,46px);line-height:1.1;text-transform:uppercase}
+.r-text{font-size:18px;line-height:1.55;color:rgba(255,243,227,.78);min-height:6.4em}
+.r-copy .m>span+span{position:absolute;left:0;top:0;width:100%}
+.dashes{display:flex;gap:8px;margin-top:6px}
+.dashes i{display:block;height:3px;width:26px;border-radius:2px;background:rgba(255,243,227,.25);transition:width .4s,background-color .4s}
+.dashes i.on{width:46px;background:var(--hl)}
+.stagephone{position:relative;justify-self:center;align-self:end;height:88svh;display:grid;place-items:end center;width:100%}
+.bigreel{position:absolute;left:50%;top:44%;width:min(70svh,560px);aspect-ratio:1;margin-left:calc(min(70svh,560px) / -2);margin-top:calc(min(70svh,560px) / -2);opacity:.22;pointer-events:none}
+.bigreel img{width:100%;height:100%}
+.bigreel .hub{position:absolute;left:31.6%;top:31.6%;width:36.8%;height:36.8%}
+.phone{position:relative;height:min(80svh,760px);aspect-ratio:630/1247;border-radius:13% 13% 0 0 / 6.6% 6.6% 0 0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 78%,transparent 100%);will-change:transform}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* PANNELLI */
+.pad{padding:clamp(48px,6vw,86px) clamp(22px,4.6vw,66px) clamp(52px,6vw,80px)}
+.p-head h2{font-family:var(--marker);font-weight:400;font-size:clamp(40px,5.2vw,76px);line-height:1.08;text-transform:uppercase}
+.hair{height:1.5px;background:rgba(255,243,227,.2);margin:24px 0 26px}
+.short{max-width:560px}
+.p-text{max-width:560px;font-size:clamp(16px,1.4vw,20px);line-height:1.5;color:rgba(255,243,227,.78)}
+.p-link{display:inline-flex;align-items:center;gap:14px;margin-top:26px;font-size:clamp(16px,1.35vw,19px);font-weight:500}
+.p-link .ac{width:32px;height:32px;border-radius:50%;background:var(--hl);color:var(--navy);display:grid;place-items:center;flex:none}
+.ac svg{width:52%;height:52%}
+.p-link+.p-link{margin-left:28px}
+.fonti-grid{display:grid;grid-template-columns:1fr auto;gap:4vw;align-items:end}
+.mini-phone{width:clamp(180px,20vw,280px);aspect-ratio:630/1247;border-radius:13% 13% 0 0 / 6.6% 6.6% 0 0;overflow:hidden;transform:rotate(4deg) translateY(30px);-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent);margin-bottom:-40px}
+.mini-phone img{width:100%;height:100%;object-fit:cover}
+.marquee{margin:56px calc(-1 * clamp(22px,4.6vw,66px)) 0;overflow:hidden;position:relative;z-index:2}
+.track{display:flex;gap:20px;width:max-content;will-change:transform}
+.src{flex:none;width:clamp(200px,19vw,272px);aspect-ratio:265/175;border-radius:16px;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:0 18px;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(43,26,16,.1)}
+.src:nth-child(5n+1){background:linear-gradient(160deg,#F6EBB5,#F4D3D6)}
+.src:nth-child(5n+2){background:linear-gradient(160deg,#CFE3F1,#E0D5F0)}
+.src:nth-child(5n+3){background:linear-gradient(160deg,#D6EBCB,#F6EBB5)}
+.src:nth-child(5n+4){background:linear-gradient(160deg,#F4D3D6,#E0D5F0)}
+.src:nth-child(5n+5){background:linear-gradient(160deg,#E0D5F0,#CFE3F1)}
+.src b{font-family:var(--marker);font-weight:400;font-size:clamp(21px,1.9vw,28px);line-height:1.1}
+.src small{font-family:var(--type);font-size:13px;color:var(--ink2)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2vw,32px);margin-top:58px}
+.card{position:relative;aspect-ratio:418/503;container-type:inline-size;outline:none}
+.cf{position:absolute;inset:0;border-radius:22px;transition:opacity .57s linear(0,.01,.04,.09,.18,.28,.40,.52,.62,.70,.77,.82,.87,.91,.94,.96,.98,.99,1)}
+.base{border:1.5px solid rgba(255,243,227,.28)}
+.fill{background:var(--pastel);color:var(--ink);opacity:0}
+.num{position:absolute;left:-1.5px;top:-1.5px;width:21.5cqw;height:12.7cqw;border-right:1.5px solid rgba(255,243,227,.28);border-bottom:1.5px solid rgba(255,243,227,.28);border-bottom-right-radius:4.3cqw;display:grid;place-items:center;color:var(--hl);font-family:var(--type);font-size:5.4cqw}
+.fill .num{border-color:rgba(43,26,16,.5);color:var(--ink)}
+.card h3{position:absolute;left:6cqw;right:6cqw;top:70cqw;text-align:center;font-family:var(--marker);font-weight:400;font-size:7.6cqw;line-height:9cqw;text-transform:uppercase}
+.more{position:absolute;left:0;right:0;top:101cqw;display:flex;justify-content:center;align-items:center;gap:2.9cqw;font-size:4.8cqw;font-weight:500;color:var(--hl)}
+.more .ac{width:6.4cqw;height:6.4cqw;border-radius:50%;background:var(--hl);color:var(--navy);display:grid;place-items:center}
+.desc{position:absolute;left:11cqw;right:11cqw;top:86cqw;text-align:center;font-size:4.4cqw;line-height:6.2cqw}
+.fill .more{color:var(--ink);top:107cqw}
+.fill .more .ac{background:var(--navy);color:var(--pastel)}
+.card:hover .fill,.card.on .fill{opacity:1}
+.card:hover .base,.card.on .base{opacity:0}
+.ico{position:absolute;left:50%;top:7cqw;width:56cqw;height:56cqw;transform:translateX(-50%);z-index:2;pointer-events:none}
+.ico svg{width:100%;height:100%;overflow:visible}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+
+.arts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px);margin-top:46px}
+.art{position:relative;display:grid;align-content:start;gap:12px;padding:26px 24px 64px;border-radius:20px;color:var(--ink);min-height:260px;transition:transform .45s var(--ease)}
+.art:hover{transform:translateY(-4px) rotate(-.6deg)}
+.art:nth-child(3n+1){background:linear-gradient(160deg,#F6EBB5,#F4D3D6)}
+.art:nth-child(3n+2){background:linear-gradient(160deg,#CFE3F1,#E0D5F0)}
+.art:nth-child(3n+3){background:linear-gradient(160deg,#D6EBCB,#F6EBB5)}
+.art .tw{font-size:13px;color:var(--ink2)}
+.art b{font-family:var(--marker);font-weight:400;font-size:clamp(22px,1.9vw,28px);line-height:1.12;text-transform:uppercase}
+.art p{font-size:16px;line-height:1.5;color:var(--ink2)}
+.art .ac{position:absolute;left:24px;bottom:22px;width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--cream);display:grid;place-items:center}
+
+/* A MODO TUO: tre telefoni */
+#modo{position:relative;padding:clamp(70px,8vw,120px) 6vw clamp(40px,5vw,70px);overflow:hidden}
+#modo .disc{width:60vw;height:60vw;left:-20vw;top:10%}
+#modo h2{position:relative;font-family:var(--marker);font-weight:400;font-size:clamp(40px,5.2vw,76px);line-height:1.05;text-transform:uppercase;text-align:center}
+#modo>p{position:relative;text-align:center;font-size:17px;color:var(--ink2);margin-top:12px}
+.trio{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,48px);max-width:1100px;margin:56px auto 0}
+.shot{display:grid;justify-items:center;gap:18px;text-align:center}
+.shot .ph{width:100%;max-width:300px;aspect-ratio:630/1247;border-radius:13% 13% 0 0 / 6.6% 6.6% 0 0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
+.shot .ph img{width:100%;height:100%;object-fit:cover}
+.shot b{font-family:var(--marker);font-weight:400;font-size:clamp(20px,1.8vw,26px);text-transform:uppercase;line-height:1.1}
+.shot span{font-size:15px;color:var(--ink2);margin-top:-10px}
+
+/* FINALE */
+#scarica{position:relative;padding:clamp(70px,9vw,140px) 7vw clamp(70px,8vw,120px);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:4vw;overflow:hidden}
+.fx{opacity:0;filter:blur(10px);transform:translateY(26px);transition:opacity .7s var(--ease),filter .7s var(--ease),transform .7s var(--ease)}
+.fin-on .fx{opacity:1;filter:none;transform:none}
+.f-text>.tw{color:var(--ink2);font-size:15px}
+.f-text h2{font-family:var(--marker);font-weight:400;font-size:clamp(42px,5.4vw,80px);line-height:1.02;text-transform:uppercase;margin-top:14px}
+.f-text p{font-size:18px;line-height:1.55;color:var(--ink2);max-width:460px;margin-top:20px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.b{height:52px;padding:0 26px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;font:600 12.5px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.b.solid{background:var(--navy);color:var(--cream)}
+.b.ghost{border:2px solid var(--ink)}
+.b svg{width:15px;height:15px}
+.reels{position:relative;width:min(540px,100%);aspect-ratio:900/885;justify-self:center;transition-delay:.3s}
+.reels img{position:absolute}
+.reels img:first-child{inset:0;width:100%;height:100%}
+.reels .c1{left:19%;top:15.82%;width:19.11%;height:19.44%}
+.reels .c2{left:61%;top:60.57%;width:20.44%;height:20.79%}
+.turn{animation:spin 7s linear infinite;animation-play-state:paused}
+.fin-on .turn{animation-play-state:running}
+.c2.turn{animation-duration:5.5s}
+
+footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:26px 32px 30px;border-top:1.5px solid rgba(43,26,16,.18)}
+footer nav{display:flex;gap:22px;flex-wrap:wrap}
+footer a:hover{text-decoration:underline}
+
+/* entrate */
+html.anim .p-head h2{visibility:hidden}
+html.anim .p-head.in h2{visibility:visible}
+html.anim .fade{opacity:0}
+html.anim .card,html.anim .shot{visibility:hidden}
+html.anim .card.in,html.anim .shot.in{visibility:visible}
+
+@media (max-width:900px){
+  .ride-in{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start;padding:76px 22px 0;gap:6px}
+  .r-copy{max-width:none;gap:8px}
+  .roll{font-size:52px}
+  .r-title{font-size:28px}
+  .r-text{font-size:16px;min-height:4.8em}
+  .stagephone{height:auto;align-self:stretch}
+  .phone{height:min(58svh,100%)}
+  .bigreel{width:90vw;margin-left:-45vw;margin-top:-45vw;top:55%}
+  .fonti-grid{grid-template-columns:1fr}
+  .mini-phone{display:none}
+  .cards{grid-template-columns:1fr 1fr}
+  .cards .card:last-child{grid-column:1 / -1;width:calc(50% - 8px);justify-self:center}
+  .arts{grid-template-columns:1fr}
+  .art{min-height:0}
+  #scarica{grid-template-columns:1fr}
+  .reels{width:min(300px,76vw);order:-1}
+}
+@media (max-width:767px){
+  .top{height:66px;padding:0 16px;grid-template-columns:1fr auto}
+  .menu{display:none}
+  .brand{font-size:20px;gap:10px}
+  .brand img{width:34px;height:34px;border-radius:8px}
+  .cta{height:36px;padding:0 14px}
+  #hero{padding:82px 0 64px}
+  #hero .disc.a{width:130vw;height:130vw;right:-60vw;top:-40vw}
+  .intro{margin-bottom:18px;gap:10px}
+  .intro p{font-size:15px}
+  .tab{padding:0 7px;font-size:9.5px}
+  .c-title{font-size:23px}
+  .cap-row{padding:0 4px;gap:0}
+  .arrow{width:38px}
+  .detail{grid-template-columns:1fr;overflow-y:auto;padding:84px 22px 40px;gap:24px;align-items:start;align-content:start}
+  .d-poster{order:-1;height:46svh}
+  .d-title{font-size:38px}
+  .d-syn{font-size:16px}
+  .d-close{left:16px;top:22px}
+  .d-brand{height:66px}
+  .panel{margin:0 6px 8px;border-radius:24px}
+  .ride-in{border-radius:24px}
+  .p-link+.p-link{margin-left:0}
+  .links{display:flex;flex-direction:column;align-items:flex-start}
+  .marquee{margin-top:44px}
+  .track{gap:12px}
+  .src{width:172px;border-radius:12px;gap:8px}
+  .src b{font-size:20px}
+  .cards{grid-template-columns:1fr;gap:16px}
+  .cards .card:last-child{grid-column:auto;width:auto}
+  .trio{grid-template-columns:1fr;max-width:300px;gap:44px}
+  footer{padding:22px 18px 26px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:1ms!important;animation:none!important}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="arr" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.5v17l15-8.5z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#hero" aria-label="Storytape, inizio pagina"><img src="img/icona-64.png" width="40" height="40" alt="">Storytape</a>
+  <nav class="menu lbl" aria-label="Principale">
+    <a href="#come">Come funziona</a><a href="#fonti">Le fonti</a><a href="articoli/">Articoli</a><a href="privacy/">Privacy</a>
+  </nav>
+  <a class="cta lbl" href="https://play.google.com/store/apps/details?id=it.storytape" rel="noopener"><svg aria-hidden="true"><use href="#play"/></svg>Scarica</a>
+</header>
+
 <main>
-<div class="brand"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="1" width="32" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="10" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="10" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21l3-4h12l3 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Storytape</div>
-<nav><a href="#en">English</a> · <a href="#it">Italiano</a></nav>
-<section id="en" lang="en">
-<h1>Storytape Privacy Policy</h1>
-<p class="upd">Last updated: November 6, 2026</p>
-<p class="intro">Storytape is an audiobook player for Android developed by Davide as an independent project. This policy explains what data the app uses and what it does with it. In short: Storytape does not collect, send or share any personal data.</p>
-<h2>No data leaves your phone</h2>
-<p>The app has no accounts, ads, analytics, tracking or third-party services. It does not even request permission to access the Internet: technically, it cannot send data off your device.</p>
-<h2>Your audio files</h2>
-<p>You choose your audiobooks with the Android file picker. The app is granted access only to the files you pick and reads them on your phone to play them and to get their title, length and chapters. Files are never copied elsewhere or uploaded anywhere.</p>
-<h2>What is stored on your phone</h2>
-<p>To work, the app stores in its private storage: the list of books on your shelf (title, length, chapters and a reference to the file), where you stopped listening, playback speed and your settings (key clicks, vibration). This data stays on your device and is excluded from Android’s automatic backup.</p>
-<h2>Notification and external controls</h2>
-<p>During playback Android shows a notification with the book title and controls. If you use connected headphones, a car or a smartwatch, Android itself shows the title and controls there, as with any audio player. Storytape does not receive or keep any information about these devices.</p>
-<h2>Permissions</h2>
-<p>Foreground media playback and keeping the device awake: used only to keep playing with the screen off or the app in the background.</p>
-<h2>Deleting your data</h2>
-<p>Remove a book from the shelf to delete its data, or clear the app’s data in Android Settings or uninstall it to delete everything. Your original audio files are never touched.</p>
-<h2>Google Play</h2>
-<p>If you download the app from Google Play, Google may process data under its own privacy policy, independently of Storytape.</p>
-<h2>Children</h2>
-<p>The app is not specifically directed at children and collects no data from anyone, children included.</p>
-<h2>Changes</h2>
-<p>If this policy changes, the new version will be published on this page with its update date.</p>
-<h2>Contact</h2>
-<p><a href="mailto:davide.basso@outlook.it">davide.basso@outlook.it</a></p>
+<section id="hero" aria-label="Storytape">
+  <i class="disc a" aria-hidden="true"></i><i class="disc b" aria-hidden="true"></i>
+  <div class="intro" id="intro">
+    <span class="tw">Audiolibri per Android · gratis</span>
+    <h1>Un audiolibro si sceglie con le mani</h1>
+    <p>Storytape è un lettore di audiolibri che funziona come un mangianastri: cerchi la cassetta sullo scaffale, giri la custodia, premi&nbsp;play.</p>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Categorie">
+    <i class="ind" id="ind" aria-hidden="true"></i>
+    <button class="tab lbl" data-cat="-1">Tutti</button>
+    <button class="tab lbl" data-cat="0">Classici italiani</button>
+    <button class="tab lbl" data-cat="1">Mare e viaggi</button>
+    <button class="tab lbl" data-cat="2">Meraviglie</button>
+  </nav>
+
+  <section class="shelf" id="shelf" aria-label="Scaffale di esempio">
+    <div class="stage" id="stage"></div>
+    <button class="ring" id="ring" aria-label="Apri il libro"><svg aria-hidden="true"><use href="#play"/></svg></button>
+  </section>
+
+  <div class="cap-row">
+    <button class="arrow" id="prev" aria-label="Libro precedente"><svg viewBox="0 0 20 10" aria-hidden="true"><path d="M5 1L1 5l4 4M1 5h18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <div class="caption" id="caption" aria-live="polite">
+      <div class="m c-title"><span></span></div>
+      <div class="m c-sub"><span></span></div>
+      <div class="m c-cat"><span></span></div>
+    </div>
+    <button class="arrow" id="next" aria-label="Libro successivo"><svg viewBox="0 0 20 10" aria-hidden="true"><path d="M15 1l4 4-4 4M19 5H1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+  </div>
+  <div class="hint lbl" aria-hidden="true">Scorri<i></i></div>
 </section>
-<section id="it" lang="it">
-<h1>Informativa sulla privacy di Storytape</h1>
-<p class="upd">Ultimo aggiornamento: 6 novembre 2026</p>
-<p class="intro">Storytape è un lettore di audiolibri per Android sviluppato da Davide come progetto indipendente. Questa informativa spiega quali dati usa l’app e cosa ne fa. In breve: Storytape non raccoglie, non invia e non condivide nessun dato personale.</p>
-<h2>Nessun dato lascia il telefono</h2>
-<p>L’app non ha account, pubblicità, statistiche d’uso, sistemi di tracciamento o servizi di terze parti. Non chiede nemmeno il permesso di accesso a Internet: tecnicamente non può inviare dati fuori dal dispositivo.</p>
-<h2>I tuoi file audio</h2>
-<p>Gli audiolibri li scegli tu con il selettore di file di Android. L’app riceve il permesso di leggere solo i file che scegli e li legge sul telefono per riprodurli e per ricavarne titolo, durata e capitoli. I file non vengono copiati altrove né caricati da nessuna parte.</p>
-<h2>Cosa viene salvato sul telefono</h2>
-<p>Per funzionare l’app salva nella propria memoria privata: l’elenco dei libri sullo scaffale (titolo, durata, capitoli e il riferimento al file), il punto in cui ti sei fermato, la velocità di ascolto e le impostazioni (clic dei tasti, vibrazione). Questi dati restano sul dispositivo e sono esclusi dal backup automatico di Android.</p>
-<h2>Notifica e comandi esterni</h2>
-<p>Durante la riproduzione Android mostra una notifica con il titolo del libro e i comandi. Se usi cuffie, auto o smartwatch collegati, è il sistema Android a mostrare lì titolo e comandi, come per qualsiasi lettore audio. Storytape non riceve né conserva informazioni su questi dispositivi.</p>
-<h2>Permessi</h2>
-<p>Riproduzione in primo piano (servizio media) e mantenimento attivo del dispositivo: servono solo a continuare l’ascolto a schermo spento o con l’app in background.</p>
-<h2>Come cancellare i dati</h2>
-<p>Togli un libro dallo scaffale per cancellarne i dati, oppure cancella i dati dell’app dalle Impostazioni di Android o disinstallala per eliminare tutto. I tuoi file audio originali non vengono mai toccati.</p>
-<h2>Google Play</h2>
-<p>Se scarichi  l’app da Google Play, Google può trattare dati secondo la propria informativa sulla privacy, in modo indipendente da Storytape.</p>
-<h2>Minori</h2>
-<p>L’app non è rivolta in modo specifico ai bambini e non raccoglie dati di nessuno, minori compresi.</p>
-<h2>Modifiche</h2>
-<p>Se questa informativa cambia, la nuova versione sarà pubblicata su questa pagina con la data di aggiornamento.</p>
-<h2>Contatti</h2>
-<p><a href="mailto:davide.basso@outlook.it">davide.basso@outlook.it</a></p>
+
+<section id="come" class="panel" aria-label="Come funziona">
+  <div class="ride-in" id="ridein">
+    <div class="r-copy">
+      <span class="tw">Come funziona</span>
+      <div class="roll" id="rnum" aria-hidden="true"><span>01</span></div>
+      <div class="m r-title" id="rtitle"><span>Lo scaffale</span></div>
+      <div class="m r-text" id="rtext"><span>I tuoi audiolibri stanno in fila come cassette, ognuna con la sua etichetta. Lo scaffale ricorda dove eri rimasto e ti fa vedere quanto manca alla fine.</span></div>
+      <div class="dashes" id="rdash" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="stagephone" aria-hidden="true">
+      <div class="bigreel" id="bigreel"><img src="img/bobina-grande.webp" alt=""><img class="hub" src="img/centro2.webp" alt=""></div>
+      <div class="phone" id="phone">
+        <img src="img/scaffale.webp" alt="" width="630" height="1247" data-k="0">
+        <img src="img/custodia.webp" alt="" width="630" height="1247" data-k="1" loading="lazy">
+        <img src="img/mangianastri.webp" alt="" width="630" height="1247" data-k="2" loading="lazy">
+        <img src="img/fianco.webp" alt="" width="630" height="1247" data-k="3" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel pad" id="fonti" aria-labelledby="fonti-t">
+  <div class="fonti-grid">
+    <div>
+      <div class="p-head"><h2 id="fonti-t">Da dove arrivano i libri</h2></div>
+      <div class="hair"></div>
+      <p class="p-text fade">Storytape non ospita niente. Ogni audiolibro e ogni puntata arriva dal sito di chi l’ha registrato, con il suo permesso o con una licenza libera. Sulla custodia resta scritto chi ha letto, chi ha prodotto e da dove viene, così si sa sempre chi ringraziare.</p>
+      <div class="links">
+        <a class="p-link fade" href="mailto:greatdave902@gmail.com?subject=Storytape%20-%20collaborazione"><span class="ac"><svg><use href="#arr"/></svg></span>Vuoi le tue letture su Storytape?</a>
+        <a class="p-link fade" href="privacy/#ritirati"><span class="ac"><svg><use href="#arr"/></svg></span>Contenuti ritirati</a>
+      </div>
+    </div>
+    <div class="mini-phone fade" aria-hidden="true"><img src="img/catalogo.webp" alt="" width="630" height="1247" loading="lazy"></div>
+  </div>
+  <!-- L'elenco qui sotto è solo una riserva: la pagina lo legge da privacy/index.html (sezione «Da dove arrivano i libri»). -->
+  <div class="marquee" aria-label="Fonti del catalogo">
+    <div class="track" id="track">
+      <div class="src"><b>Liber Liber</b><small>audiolibri</small></div>
+      <div class="src"><b>Letture notturne</b><small>la voce di Simone Savogin</small></div>
+      <div class="src"><b>LibriVox</b><small>audiolibri dal mondo</small></div>
+      <div class="src"><b>Gocce di Storia</b><small>podcast di storia</small></div>
+      <div class="src"><b>Scientificast</b><small>podcast di scienza</small></div>
+      <div class="src"><b>Viaggi nell’Economia</b><small>podcast di economia</small></div>
+      <div class="src"><b>Media Inaf</b><small>podcast di astrofisica</small></div>
+      <div class="src"><b>Accademia delle Scienze di Torino</b><small>storie di scienza</small></div>
+      <div class="src"><b>Spoken Wikipedia</b><small>voci lette</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel pad" id="principi" aria-labelledby="principi-t">
+  <div class="p-head"><h2 id="principi-t">Tre cose che non cambiano</h2></div>
+  <div class="hair short"></div>
+  <p class="p-text fade">Storytape è nato come un regalo: un po’ di nostalgia da tenere in tasca. Per restare tale ci sono tre regole, e valgono per l’app e per tutto quello che c’è dentro.</p>
+  <div class="cards">
+    <article class="card" tabindex="0">
+      <div class="cf base"><span class="num">/01</span><h3>Niente pubblicità</h3><span class="more"><span class="ac"><svg><use href="#arr"/></svg></span>Perché</span></div>
+      <div class="cf fill" aria-hidden="true"><span class="num">/01</span><h3>Niente pubblicità</h3><p class="desc">Né nell’app né nei contenuti. Un podcast entra nel catalogo solo se è senza spot.</p><a class="more" href="#fonti" tabindex="-1"><span class="ac"><svg><use href="#arr"/></svg></span>Le fonti</a></div>
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 120 120"><rect x="22" y="38" width="76" height="48" rx="8" fill="none" stroke="#F6A04A" stroke-width="4"/><g class="spin"><circle cx="46" cy="62" r="9" fill="none" stroke="#E2622A" stroke-width="3.5"/><path d="M46 55v4" stroke="#E2622A" stroke-width="3"/></g><g class="spin"><circle cx="74" cy="62" r="9" fill="none" stroke="#E2622A" stroke-width="3.5"/><path d="M74 55v4" stroke="#E2622A" stroke-width="3"/></g><path d="M18 100L102 22" stroke="#E2622A" stroke-width="6" stroke-linecap="round"/></svg></div>
+    </article>
+    <article class="card" tabindex="0">
+      <div class="cf base"><span class="num">/02</span><h3>Nessun dato raccolto</h3><span class="more"><span class="ac"><svg><use href="#arr"/></svg></span>Perché</span></div>
+      <div class="cf fill" aria-hidden="true"><span class="num">/02</span><h3>Nessun dato raccolto</h3><p class="desc">Niente account, niente statistiche. I tuoi libri e il punto in cui sei arrivato restano sul telefono.</p><a class="more" href="privacy/" tabindex="-1"><span class="ac"><svg><use href="#arr"/></svg></span>L’informativa</a></div>
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 120 120"><rect x="36" y="14" width="48" height="92" rx="9" fill="none" stroke="#F6A04A" stroke-width="4"/><path d="M52 22h16" stroke="#F6A04A" stroke-width="3" stroke-linecap="round"/><g class="bob"><path d="M50 58v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#E2622A" stroke-width="4"/><rect x="45" y="58" width="30" height="24" rx="4" fill="#E2622A"/><circle cx="60" cy="68" r="3" fill="#FFF3E3"/><path d="M60 70v5" stroke="#FFF3E3" stroke-width="3" stroke-linecap="round"/></g></svg></div>
+    </article>
+    <article class="card" tabindex="0">
+      <div class="cf base"><span class="num">/03</span><h3>Gratis, davvero</h3><span class="more"><span class="ac"><svg><use href="#arr"/></svg></span>Perché</span></div>
+      <div class="cf fill" aria-hidden="true"><span class="num">/03</span><h3>Gratis, davvero</h3><p class="desc">Non c’è una versione a pagamento e non ci sono abbonamenti. La scarichi e basta.</p><a class="more" href="#scarica" tabindex="-1"><span class="ac"><svg><use href="#arr"/></svg></span>Scaricala</a></div>
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 120 120"><rect x="24" y="56" width="72" height="46" rx="4" fill="none" stroke="#F6A04A" stroke-width="4"/><rect x="18" y="44" width="84" height="14" rx="3" fill="#E2622A"/><path d="M60 44v58" stroke="#F6A04A" stroke-width="4"/><g class="spin"><circle cx="46" cy="32" r="11" fill="none" stroke="#E2622A" stroke-width="3.5"/><path d="M46 24v5M52.9 36l-4.3-2.5M39.1 36l4.3-2.5" stroke="#E2622A" stroke-width="2.6" stroke-linecap="round"/></g><g class="spin"><circle cx="74" cy="32" r="11" fill="none" stroke="#E2622A" stroke-width="3.5"/><path d="M74 24v5M80.9 36l-4.3-2.5M67.1 36l4.3-2.5" stroke="#E2622A" stroke-width="2.6" stroke-linecap="round"/></g></svg></div>
+    </article>
+  </div>
+</section>
+
+<section id="modo" aria-labelledby="modo-t">
+  <i class="disc" aria-hidden="true"></i>
+  <h2 id="modo-t">Fatto a modo tuo</h2>
+  <p>Il mangianastri è tuo: lo vesti come vuoi e di sera abbassa le luci.</p>
+  <div class="trio">
+    <div class="shot"><div class="ph"><img src="img/colori.webp" alt="Il mangianastri di Storytape in un colore corallo" width="630" height="1247" loading="lazy"></div><b>Il colore lo scegli tu</b><span>Tanti colori per il tuo mangianastri</span></div>
+    <div class="shot"><div class="ph"><img src="img/notte.webp" alt="Il mangianastri con il tema scuro" width="630" height="1247" loading="lazy"></div><b>Di notte si fa buio</b><span>Tema chiaro, scuro o automatico</span></div>
+    <div class="shot"><div class="ph"><img src="img/documentari.webp" alt="Il catalogo dei documentari diviso per argomento" width="630" height="1247" loading="lazy"></div><b>E tanti documentari</b><span>Storia, scienza, natura, persone</span></div>
+  </div>
+</section>
+
+{% if site.posts.size > 0 %}
+{% assign mesi = "gennaio,febbraio,marzo,aprile,maggio,giugno,luglio,agosto,settembre,ottobre,novembre,dicembre" | split: "," %}
+<section class="panel pad" id="quaderno" aria-labelledby="quaderno-t">
+  <div class="p-head"><h2 id="quaderno-t">Dal quaderno</h2></div>
+  <div class="hair short"></div>
+  <p class="p-text fade">Storie, concetti spiegati semplici e le novità di Storytape: nuove versioni, nuove voci, nuove collaborazioni.</p>
+  <div class="arts">
+    {% for post in site.posts limit:3 %}{% assign m = post.date | date: "%-m" | minus: 1 %}
+    <a class="art" href="{{ post.url }}">
+      <span class="tw">{% if post.tipo == "novità" %}Novità{% else %}Divulgazione{% endif %} · {{ post.date | date: "%-d" }} {{ mesi[m] }} {{ post.date | date: "%Y" }}</span>
+      <b>{{ post.title }}</b>
+      <p>{{ post.description }}</p>
+      <i class="ac"><svg><use href="#arr"/></svg></i>
+    </a>
+    {% endfor %}
+  </div>
+  <a class="p-link fade" href="articoli/"><span class="ac"><svg><use href="#arr"/></svg></span>Tutti gli articoli</a>
+</section>
+{% endif %}
+
+<section id="scarica" aria-labelledby="scarica-t">
+  <div class="f-text">
+    <span class="tw fx">Storytape per Android</span>
+    <h2 class="fx" id="scarica-t">Il nastro è già riavvolto</h2>
+    <p class="fx">Scaricala gratis da Google Play. Gira bene anche sui telefoni che hanno qualche anno sulle spalle.</p>
+    <div class="btns fx">
+      <a class="b solid" href="https://play.google.com/store/apps/details?id=it.storytape" rel="noopener"><svg aria-hidden="true"><use href="#play"/></svg>Scarica da Google Play</a>
+      <a class="b ghost" href="mailto:greatdave902@gmail.com">Scrivimi</a>
+    </div>
+  </div>
+  <div class="reels fx" aria-hidden="true">
+    <img src="img/bobine.webp" alt="" width="900" height="885" loading="lazy">
+    <img class="c1 turn" src="img/centro1.webp" alt="" loading="lazy">
+    <img class="c2 turn" src="img/centro2.webp" alt="" loading="lazy">
+  </div>
 </section>
 </main>
+
+<footer>
+  <span class="lbl">© 2026 Storytape · un progetto indipendente di Davide</span>
+  <nav class="lbl" aria-label="Piè di pagina"><a href="articoli/">Articoli</a><a href="feed.xml">RSS</a><a href="privacy/">Privacy</a><a href="privacy/#ritirati">Contenuti ritirati</a><a href="mailto:greatdave902@gmail.com">Contatti</a></nav>
+</footer>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="d-title">
+  <button class="d-close box lbl" id="dclose">Chiudi</button>
+  <div class="d-brand"><span class="brand"><img src="img/icona-64.png" width="40" height="40" alt="">Storytape</span></div>
+  <div class="d-left">
+    <div class="m d-sub"><span id="d-sub"></span></div>
+    <div class="m"><span class="d-title" id="d-title"></span></div>
+    <div class="m lbl d-meta"><span id="d-meta"></span></div>
+    <div class="m"><span class="d-syn" id="d-syn"></span></div>
+    <div class="m"><span class="d-note">È un classico di pubblico dominio, libero da diritti. Nel catalogo di Storytape trovi audiolibri gratuiti come questo, con il nome di chi li ha letti scritto sulla custodia.</span></div>
+    <div class="m"><span><a class="d-btn lbl" href="https://play.google.com/store/apps/details?id=it.storytape" rel="noopener">Scarica Storytape<svg width="16" height="16" aria-hidden="true"><use href="#arr"/></svg></a></span></div>
+  </div>
+  <div class="d-poster" aria-hidden="true">
+    <svg viewBox="0 0 474 740">
+      <defs>
+        <filter id="ink" x="-200" y="-200" width="874" height="1140" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="120" xChannelSelector="R" yChannelSelector="G"/></filter>
+        <mask id="inkm" maskUnits="userSpaceOnUse" x="-200" y="-200" width="874" height="1140"><g filter="url(#ink)" fill="#fff" id="blobs"><circle cx="150" cy="270" r="0" data-d="0"/><circle cx="340" cy="490" r="0" data-d="120"/><circle cx="250" cy="100" r="0" data-d="220"/><circle cx="90" cy="620" r="0" data-d="300"/><circle cx="400" cy="205" r="0" data-d="360"/><circle cx="260" cy="700" r="0" data-d="420"/><circle cx="230" cy="385" r="0" data-d="180"/></g></mask>
+      </defs>
+      <g mask="url(#inkm)" id="poster"></g>
+    </svg>
+  </div>
+</div>
+
+<div class="cur off" id="cur" aria-hidden="true"><span class="rg"></span><span class="dt"></span><span class="lb">APRI</span></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const smooth=x=>x*x*(3-2*x);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mod=(a,n)=>((a%n)+n)%n;
+document.documentElement.classList.add('anim');
+
+/* ---------- copertine inventate (libri di pubblico dominio) ---------- */
+const I='#2a2522',O='#df5f22',C='#f7efe1',B='#2d4c7c',Y='#f2b34f';
+const ART={
+promessi:`<rect width="100" height="100" fill="${C}"/><circle cx="71" cy="30" r="11" fill="${O}"/><path d="M0 64L18 40 28 50 46 24 60 44 70 36 84 52 100 42V100H0z" fill="${I}"/><path d="M46 24l6 9-4 3-4-5z" fill="${C}"/><rect y="66" width="100" height="34" fill="${B}"/><path d="M8 76h20M42 81h26M72 74h18M16 90h30M58 93h28" stroke="${C}" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><path d="M40 71h16l-3 4H43z" fill="${C}"/>`,
+commedia:`<rect width="100" height="100" fill="#22304f"/><g fill="${C}"><circle cx="14" cy="14" r="1.2"/><circle cx="30" cy="8" r=".9"/><circle cx="52" cy="16" r="1.4"/><circle cx="74" cy="9" r="1"/><circle cx="88" cy="22" r="1.3"/><circle cx="64" cy="28" r=".8"/><circle cx="22" cy="30" r=".8"/><circle cx="40" cy="24" r=".7"/></g><ellipse cx="50" cy="60" rx="45" ry="16" fill="none" stroke="${O}" stroke-width="2.2"/><ellipse cx="50" cy="67" rx="34" ry="11.5" fill="none" stroke="${O}" stroke-width="2"/><ellipse cx="50" cy="73" rx="23" ry="7.5" fill="none" stroke="${Y}" stroke-width="1.8"/><ellipse cx="50" cy="78" rx="12" ry="4" fill="${O}"/><path d="M50 60v-8" stroke="${C}" stroke-width="1.4"/><circle cx="50" cy="50" r="1.8" fill="${C}"/>`,
+cuore:`<rect width="100" height="100" fill="${C}"/><g stroke="${B}" stroke-width=".7" opacity=".45"><path d="M0 14h100M0 22h100M0 30h100M0 38h100M0 46h100M0 54h100M0 62h100M0 70h100M0 78h100M0 86h100M0 94h100"/></g><path d="M18 0v100" stroke="${O}" stroke-width="1" opacity=".7"/><path d="M60 82C34 66 30 42 42 36c8-4 15 1 18 8 3-7 10-12 18-8 12 6 8 30-18 46z" fill="${O}"/><path d="M24 90h12v-8l-2-4h-8l-2 4z" fill="${I}"/><path d="M33 78L46 56" stroke="${I}" stroke-width="1.6"/>`,
+mattia:`<rect width="100" height="100" fill="#efe2cb"/><circle cx="40" cy="48" r="25" fill="${I}"/><circle cx="62" cy="54" r="25" fill="${O}" opacity=".93"/><path d="M28 44q5-4 10 0q-5 4-10 0z" fill="${C}"/><path d="M66 50q5-4 10 0q-5 4-10 0z" fill="${C}"/><path d="M31 58q6 4 12 0" stroke="${C}" stroke-width="1.6" fill="none"/><path d="M60 68q6-4 12 0" stroke="${I}" stroke-width="1.6" fill="none"/><path d="M0 92h100" stroke="${I}" stroke-width="1.2" stroke-dasharray="4 3"/>`,
+ventimila:`<rect width="100" height="100" fill="#26466e"/><path d="M8 0h14L4 100H0V0z" fill="${C}" opacity=".07"/><path d="M40 0h12L30 100H20z" fill="${C}" opacity=".06"/><path d="M12 58c8-10 58-12 74-4l8-4-2 10 2 10-8-4c-16 8-66 6-74-8z" fill="${I}"/><rect x="44" y="45" width="13" height="9" rx="2" fill="${I}"/><g fill="${Y}"><circle cx="28" cy="58" r="2"/><circle cx="40" cy="58" r="2"/><circle cx="52" cy="58" r="2"/><circle cx="64" cy="58" r="2"/></g><g fill="none" stroke="${C}" stroke-width=".9" opacity=".7"><circle cx="70" cy="36" r="2"/><circle cx="76" cy="28" r="1.4"/><circle cx="72" cy="20" r="1"/></g><path d="M0 88c10-4 20 4 30 0s20-4 30 0 20 4 40-2V100H0z" fill="${I}" opacity=".55"/>`,
+giro:`<rect width="100" height="100" fill="${C}"/><circle cx="50" cy="52" r="27" fill="${B}"/><g fill="none" stroke="${C}" stroke-width="1" opacity=".55"><ellipse cx="50" cy="52" rx="12" ry="27"/><ellipse cx="50" cy="52" rx="22" ry="27"/><path d="M23 52h54M27 39h46M27 65h46"/></g><ellipse cx="50" cy="52" rx="44" ry="14" fill="none" stroke="${O}" stroke-width="1.8" stroke-dasharray="3 3" transform="rotate(-18 50 52)"/><circle cx="91" cy="39" r="3.2" fill="${O}"/><circle cx="16" cy="16" r="8" fill="none" stroke="${I}" stroke-width="1.6"/><path d="M16 11v5l3 2" stroke="${I}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+isola:`<rect width="100" height="100" fill="#f3c27a"/><circle cx="74" cy="26" r="10" fill="${O}"/><rect y="62" width="100" height="38" fill="${B}"/><path d="M18 66c10-12 52-12 64 0z" fill="${I}"/><path d="M44 58c1-10 2-20 6-28" stroke="${I}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M50 30c-8-4-16-2-20 4 6-2 12-2 20-4zm0 0c6-6 14-6 20-2-6 0-14 0-20 2zm0 0c-2-8 2-14 8-16-2 6-4 12-8 16zm0 0c-6-6-12-6-18-4 6 1 12 2 18 4z" fill="${I}"/><path d="M60 59l4 4m0-4l-4 4" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/><path d="M8 78h16M60 84h22M30 92h20" stroke="${C}" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`,
+moby:`<rect width="100" height="100" fill="#dfe6ea"/><circle cx="28" cy="30" r="12" fill="${O}"/><path d="M0 66c12-4 22 4 34 0s22-4 34 0 22 4 32 0V100H0z" fill="${B}"/><path d="M58 66c2-10 0-18-6-24 8 2 12 6 14 10 2-6 8-12 18-14-6 6-8 12-8 18-1 4-2 7-2 10z" fill="${I}"/><path d="M10 80h18M44 86h24M74 78h18" stroke="${C}" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`,
+pinocchio:`<rect width="100" height="100" fill="${C}"/><rect y="70" width="100" height="30" fill="${B}"/><path d="M6 70C12 42 56 30 84 50l10-8-2 18 2 14-10-6C70 82 24 86 6 70z" fill="${I}"/><path d="M12 66l10-4 6 6 6-5 6 6" fill="none" stroke="${C}" stroke-width="1.4"/><circle cx="30" cy="54" r="2.2" fill="${C}"/><path d="M50 90h20l-3 5H53z" fill="${O}"/><path d="M59 90V79l7 9z" fill="${C}"/>`,
+alice:`<rect width="100" height="100" fill="#f3d6d4"/><g transform="rotate(-12 64 54)"><rect x="47" y="28" width="34" height="48" rx="3" fill="${C}" stroke="${I}" stroke-width="1.4"/><path d="M64 60l-9-9a5 5 0 0 1 9-5 5 5 0 0 1 9 5z" fill="${O}"/></g><circle cx="34" cy="58" r="20" fill="${Y}" stroke="${I}" stroke-width="2"/><circle cx="34" cy="58" r="15" fill="${C}"/><path d="M34 48v10l7 5" stroke="${I}" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="31" y="33" width="6" height="5" rx="1" fill="${I}"/><path d="M6 94c10-8 22-8 32 0" stroke="${I}" stroke-width="1.4" fill="none"/>`,
+notti:`<rect width="100" height="100" fill="#241f33"/><path d="M70 14a18 18 0 1 0 14 28 14 14 0 1 1-14-28z" fill="${O}"/><g fill="${C}"><circle cx="20" cy="18" r="1.2"/><circle cx="40" cy="10" r=".9"/><circle cx="12" cy="40" r="1"/><circle cx="52" cy="30" r=".8"/><circle cx="92" cy="60" r=".9"/></g><path d="M26 80c0-8 10-12 22-12s22 4 22 12z" fill="${Y}"/><path d="M68 76c8 0 12-4 14-10l-6 2" stroke="${Y}" stroke-width="2.4" fill="none"/><path d="M28 75c-8 0-10-8-3-10" stroke="${Y}" stroke-width="2.4" fill="none"/><rect x="38" y="80" width="20" height="4" fill="${Y}"/><path d="M48 66c-3-4 0-8 2-10 1 4 3 6 0 10z" fill="${O}"/><path d="M84 60c-4-6 4-10 0-16s4-10 0-16" stroke="${C}" stroke-width="1" fill="none" opacity=".5"/>`,
+oz:`<rect width="100" height="100" fill="#d9e8cf"/><g fill="none" stroke="${I}" stroke-width="2.2" stroke-linecap="round"><path d="M22 16h56M28 26h44M34 36h34M40 46h24M45 56h15M49 66h8"/></g><path d="M52 70l3 12" stroke="${I}" stroke-width="2" stroke-linecap="round"/><g transform="rotate(14 76 62)"><rect x="68" y="58" width="16" height="12" fill="${O}"/><path d="M66 59l10-8 10 8z" fill="${I}"/><rect x="74" y="63" width="4" height="7" fill="${C}"/></g><path d="M24 100c10-14 30-18 76-16V100z" fill="${Y}"/><path d="M40 96l6-6M56 96l4-8M72 96l2-9M88 96v-10" stroke="${O}" stroke-width="1" opacity=".6"/>`
+};
+const CATS=['Classici italiani','Mare e viaggi','Meraviglie'];
+const BOOKS=[
+ {id:'promessi',t:'I promessi sposi',a:'Alessandro Manzoni',s:'Manzoni',c:0,bg:['#CFE3F1','#E0D5F0'],y:'1840',syn:'Renzo e Lucia vogliono soltanto sposarsi. Ci si mettono in mezzo un signorotto prepotente, una monaca, la carestia, la peste e mezza Lombardia.'},
+ {id:'commedia',t:'La Divina Commedia',sh:'Divina Commedia',a:'Dante Alighieri',s:'Dante',c:0,bg:['#E0D5F0','#F4D3D6'],y:'1321',syn:'A metà della vita un uomo si perde in una selva oscura. Per uscirne deve attraversare l’Inferno, salire il Purgatorio e arrivare fino al Paradiso.'},
+ {id:'cuore',t:'Cuore',a:'Edmondo De Amicis',s:'De Amicis',c:0,bg:['#F4D3D6','#F6EBB5'],y:'1886',syn:'Un anno di scuola a Torino nel diario di un ragazzo di terza, con i racconti mensili che generazioni di lettori sanno ancora a memoria.'},
+ {id:'mattia',t:'Il fu Mattia Pascal',a:'Luigi Pirandello',s:'Pirandello',c:0,bg:['#F6EBB5','#D6EBCB'],y:'1904',syn:'Un uomo legge sul giornale di essere morto. Invece di smentire, prende un altro nome e prova a ricominciare. Non andrà come pensava.'},
+ {id:'ventimila',t:'Ventimila leghe sotto i mari',sh:'Ventimila leghe',a:'Jules Verne',s:'Verne',c:1,bg:['#CFE3F1','#D6EBCB'],y:'1870',syn:'Un professore, il suo assistente e un fiociniere finiscono prigionieri del capitano Nemo, a bordo di un sottomarino che non dovrebbe esistere.'},
+ {id:'giro',t:'Il giro del mondo in ottanta giorni',sh:'Il giro del mondo',a:'Jules Verne',s:'Verne',c:1,bg:['#F6EBB5','#F4D3D6'],y:'1872',syn:'Phileas Fogg scommette mezzo patrimonio che farà il giro del mondo in ottanta giorni. Parte la sera stessa, con un domestico appena assunto.'},
+ {id:'isola',t:'L’isola del tesoro',sh:"L'isola del tesoro",a:'Robert Louis Stevenson',s:'Stevenson',c:1,bg:['#D6EBCB','#F6EBB5'],y:'1883',syn:'Una mappa trovata in un baule, una nave piena di uomini che sembrano onesti e un ragazzo che non sa più di chi fidarsi.'},
+ {id:'moby',t:'Moby Dick',a:'Herman Melville',s:'Melville',c:1,bg:['#CFE3F1','#F6EBB5'],y:'1851',syn:'Il capitano Achab trascina il suo equipaggio da un oceano all’altro per vendicarsi di una balena bianca. A raccontarlo è l’unico che torna.'},
+ {id:'pinocchio',t:'Le avventure di Pinocchio',sh:'Pinocchio',a:'Carlo Collodi',s:'Collodi',c:2,bg:['#F6EBB5','#CFE3F1'],y:'1883',syn:'Un burattino di legno scappa di casa il giorno dopo essere nato, e da lì in avanti non ne fa una giusta. Fino a dentro la pancia del Pescecane.'},
+ {id:'alice',t:'Alice nel paese delle meraviglie',sh:'Alice',a:'Lewis Carroll',s:'Carroll',c:2,bg:['#F4D3D6','#E0D5F0'],y:'1865',syn:'Una bambina segue un coniglio bianco dentro una tana e cade in un mondo dove niente ha senso, ma tutto segue una sua logica.'},
+ {id:'notti',t:'Le mille e una notte',sh:'Mille e una notte',a:'Anonimo',s:'Anonimo',c:2,bg:['#E0D5F0','#CFE3F1'],y:'',syn:'Per salvarsi la vita, Sherazade racconta al re una storia ogni notte e la interrompe sempre sul più bello. Le notti diventano mille, e poi una.'},
+ {id:'oz',t:'Il meraviglioso mago di Oz',sh:'Il mago di Oz',a:'L. Frank Baum',s:'Baum',c:2,bg:['#D6EBCB','#CFE3F1'],y:'1900',syn:'Un tornado porta Dorothy e il suo cane in una terra lontana. Per tornare a casa deve trovare un mago che forse non è quello che dice di essere.'}
+];
+const N=BOOKS.length, TOTAL=N*3;
+
+function wrap(t,n){const w=t.split(' ');const L=[];let l='';for(const x of w){if((l+' '+x).trim().length>n&&l){L.push(l);l=x}else l=(l+' '+x).trim()}if(l)L.push(l);return L}
+function coverInner(b,u){
+  const L=wrap(b.t.toUpperCase(),15);const y=84,lh=44;
+  const ts=L.map((l,i)=>`<tspan x="34" y="${y+i*lh}">${esc(l)}</tspan>`).join('');
+  const ay=y+(L.length-1)*lh+38, artY=ay+22, artH=740-artY-74;
+  return `<defs><linearGradient id="g${u}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${b.bg[0]}"/><stop offset="1" stop-color="${b.bg[1]}"/></linearGradient><clipPath id="c${u}"><rect x="34" y="${artY}" width="406" height="${artH}" rx="6"/></clipPath></defs>`+
+  `<rect width="474" height="740" fill="url(#g${u})"/>`+
+  `<text font-family="Permanent Marker,Comic Sans MS,cursive" font-size="36" fill="#2B1A10">${ts}</text>`+
+  `<text x="34" y="${ay}" font-family="Special Elite,Courier New,monospace" font-size="19" fill="#5C3A22">${esc(b.a)}</text>`+
+  `<g clip-path="url(#c${u})"><svg x="34" y="${artY}" width="406" height="${artH}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${ART[b.id]}</svg></g>`+
+  `<text x="34" y="708" font-family="Special Elite,Courier New,monospace" font-size="15" fill="#5C3A22">Pubblico dominio</text>`+
+  `<g transform="translate(396 694)" fill="none" stroke="#2B1A10" stroke-opacity=".5" stroke-width="2.4"><circle cx="9" cy="9" r="8"/><circle cx="33" cy="9" r="8"/><path d="M9 17h24"/></g>`;
+}
+const REELS='<svg class="sm" viewBox="0 0 24 12"><circle cx="6" cy="6" r="4.6"/><circle cx="18" cy="6" r="4.6"/></svg>';
+function spineHTML(b){return `<div class="face sp" style="--a:${b.bg[0]};--b:${b.bg[1]}"><svg class="th" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${ART[b.id]}</svg><b class="st">${esc(b.sh||b.t)}</b><i class="sa">${esc(b.s)}</i>${REELS}</div>`}
+function tapeHTML(b,u){return spineHTML(b)+`<div class="face cv"><svg viewBox="0 0 474 740" preserveAspectRatio="none">${coverInner(b,u)}</svg></div>`}
+
+/* ---------- scaffale ---------- */
+const shelf=$('#shelf'), stage=$('#stage'), ring=$('#ring');
+const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;height:var(--H);width:1px;pointer-events:none';document.body.appendChild(probe);
+let H,ws,d,gap,W=innerWidth;
+const tapes=[];
+for(let v=0;v<TOTAL;v++){
+  const b=BOOKS[v%N];const el=document.createElement('div');el.className='tape';el.innerHTML=tapeHTML(b,'t'+v);
+  stage.appendChild(el);tapes.push({el,v,sp:el.querySelector('.sp'),cv:el.querySelector('.cv'),lift:0,hov:false});
+}
+function measure(){
+  W=innerWidth;H=probe.getBoundingClientRect().height;ws=H*.155;d=H*474/740;gap=H*.03;
+  shelf.style.setProperty('--ws',ws+'px');shelf.style.setProperty('--d',d+'px');
+}
+let s=N, T=N, dragging=false, isOpen=false, active=-1;
+let tiltX=0,tiltY=0,mx=-999,my=-999,cx=-999,cy=-999,onCover=false,inHero=false,hoverEl=null;
+const rel=v=>{let r=((v-s)%TOTAL+TOTAL)%TOTAL;if(r>=TOTAL/2)r-=TOTAL;return r};
+const Bf=r=>Math.abs(r)<1?(r+Math.sin(Math.PI*r)/Math.PI)/2:Math.sign(r)*.5;
+const F=r=>r*(ws+gap)+(d-ws+1.6*gap)*Bf(r);
+function renderShelf(dt){
+  for(const t of tapes){
+    const r=rel(t.v);const x=F(r);
+    if(Math.abs(x)>W/2+1.5*d){if(t.vis!==false){t.el.style.visibility='hidden';t.vis=false}continue}
+    if(t.vis!==true){t.el.style.visibility='';t.vis=true}
+    const o=smooth(Math.max(0,1-Math.abs(r)));
+    const lt=(t.hov&&Math.abs(r)>.5&&!isOpen)?1:0;
+    t.lift+=(lt-t.lift)*(RM?1:1-Math.exp(-12*dt));
+    const y=-o*.025*H-t.lift*.045*H, z=o*.2*H;
+    t.el.style.transform=`translate3d(${x}px,${y}px,${z}px) rotateZ(${-4.5*o}deg) rotateX(${tiltX*o}deg) rotateY(${-90*o+tiltY*o}deg)`;
+    t.el.style.zIndex=Math.round(100-Math.abs(r)*4);
+    t.sp.style.setProperty('--shade',(o*.45).toFixed(3));
+    t.cv.style.setProperty('--shade',((1-o)*.45).toFixed(3));
+  }
+  ring.style.transform=`scale(${isOpen?0:smooth(Math.max(0,1-Math.abs(T-s)*3))})`;
+}
+
+/* didascalie a maschera */
+const capSpans=$$('#caption .m');
+function swap(m,text,dir){
+  if(RM||dir===0){m.innerHTML='';const sp=document.createElement('span');sp.textContent=text;m.appendChild(sp);return}
+  const olds=[...m.children].filter(x=>!x._leaving);
+  const sp=document.createElement('span');sp.textContent=text;m.appendChild(sp);
+  sp.animate([{transform:`translateY(${dir*105}%)`},{transform:'translateY(0)'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+  for(const o of olds){o._leaving=true;const cur=getComputedStyle(o).transform;o.animate([{transform:cur==='none'?'translateY(0)':cur},{transform:`translateY(${-dir*105}%)`}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'}).onfinish=()=>o.remove()}
+}
+const tabs=$$('.tab'), ind=$('#ind');
+function setInd(c){
+  tabs.forEach(t=>t.classList.toggle('on',+t.dataset.cat===c));
+  const t=tabs.find(t=>+t.dataset.cat===c);if(!t)return;
+  ind.style.width=t.offsetWidth+'px';ind.style.transform=`translateX(${t.offsetLeft}px)`;
+}
+function setActive(i,dir){
+  active=i;const b=BOOKS[i];
+  swap(capSpans[0],b.t,dir);swap(capSpans[1],b.a,dir);swap(capSpans[2],CATS[b.c]+(b.y?' · '+b.y:''),dir);
+  setInd(b.c);
+}
+function goTo(i){const cur=mod(Math.round(T),N);let dlt=mod(i-cur,N);if(dlt>N/2)dlt-=N;T=Math.round(T)+dlt}
+tabs.forEach(t=>t.addEventListener('click',()=>{const c=+t.dataset.cat;goTo(c<0?0:BOOKS.findIndex(b=>b.c===c))}));
+$('#prev').onclick=()=>{T=Math.round(T)-1};$('#next').onclick=()=>{T=Math.round(T)+1};
+ring.onclick=()=>openDetail();
+document.documentElement.addEventListener('mouseleave',()=>{mx=my=-999});
+
+/* input */
+let down=null,dragged=false,wheelTO;
+shelf.addEventListener('pointerdown',e=>{if(isOpen||e.button>0)return;down={x:e.clientX,T0:T,id:e.pointerId};dragged=false});
+addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'){mx=e.clientX;my=e.clientY}
+  if(down&&e.pointerId===down.id){const dx=e.clientX-down.x;if(!dragged&&Math.abs(dx)>5){dragged=true;dragging=true;try{shelf.setPointerCapture(e.pointerId)}catch(_){}}if(dragged)T=down.T0-dx/(ws+gap)}
+},{passive:true});
+const endDrag=()=>{if(down){if(dragged)T=Math.round(T);dragging=false;down=null;setTimeout(()=>dragged=false,0)}};
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+shelf.addEventListener('wheel',e=>{
+  if(isOpen||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+  e.preventDefault();T+=e.deltaX/(ws+gap)*.5;clearTimeout(wheelTO);wheelTO=setTimeout(()=>T=Math.round(T),160);
+},{passive:false});
+for(const t of tapes){
+  t.el.addEventListener('pointerenter',()=>{t.hov=true;hoverEl=t});
+  t.el.addEventListener('pointerleave',()=>{t.hov=false;if(hoverEl===t)hoverEl=null});
+  t.el.addEventListener('click',()=>{if(dragged)return;const r=rel(t.v);if(Math.abs(r)<.5)openDetail();else T=Math.round(T+r)});
+}
+const heroEl=$('#hero');
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&isOpen){closeDetail();return}
+  if(isOpen)return;
+  const hr=heroEl.getBoundingClientRect();if(hr.bottom<innerHeight*.4)return;
+  if(e.key==='ArrowLeft'){T=Math.round(T)-1;e.preventDefault()}
+  else if(e.key==='ArrowRight'){T=Math.round(T)+1;e.preventDefault()}
+  else if(e.key==='Enter'&&e.target===document.body){openDetail()}
+});
+
+/* scheda: il foglio esce dalla copertina */
+const detail=$('#detail'), poster=$('#poster'), blobs=$$('#blobs circle');
+let inkStart=0, detAnims=[];
+function activeTape(){let best=null,bd=9;for(const t of tapes){const r=Math.abs(rel(t.v));if(r<bd){bd=r;best=t}}return best}
+const coverRect=()=>activeTape().cv.getBoundingClientRect();
+function insetOf(r){return `inset(${r.top}px ${innerWidth-r.right}px ${innerHeight-r.bottom}px ${r.left}px round 4px)`}
+function openDetail(){
+  if(isOpen)return;T=Math.round(T);const b=BOOKS[mod(Math.round(T),N)];
+  $('#d-sub').textContent=CATS[b.c];$('#d-title').textContent=b.t;
+  $('#d-meta').textContent=b.a+(b.y?' · '+b.y:'');$('#d-syn').textContent=b.syn;
+  detail.style.setProperty('--a',b.bg[0]);detail.style.setProperty('--b',b.bg[1]);
+  poster.innerHTML=coverInner(b,'p');
+  blobs.forEach(c=>c.setAttribute('r',0));
+  const r=coverRect();
+  detail.style.visibility='visible';detail.style.transformOrigin=`${(r.left+r.right)/2}px ${(r.top+r.bottom)/2}px`;
+  isOpen=true;document.documentElement.style.overflow='hidden';
+  detAnims.forEach(a=>a.cancel());detAnims=[];
+  detAnims.push(detail.animate([{clipPath:insetOf(r),transform:'rotate(-4.5deg)'},{clipPath:'inset(0px 0px 0px 0px round 0px)',transform:'rotate(0deg)'}],{duration:RM?1:1050,easing:'cubic-bezier(.76,0,.18,1)',fill:'both'}));
+  $$('.d-left .m>span').forEach((el,i)=>detAnims.push(el.animate([{transform:'translateY(110%)'},{transform:'translateY(0)'}],{duration:RM?1:900,delay:RM?0:620+i*75,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'})));
+  inkStart=performance.now()+(RM?-5000:520);
+  setTimeout(()=>$('#dclose').focus({preventScroll:true}),RM?0:700);
+}
+function closeDetail(){
+  if(!isOpen)return;
+  const a=detail.animate([{clipPath:'inset(0px 0px 0px 0px round 0px)',transform:'rotate(0deg)'},{clipPath:insetOf(coverRect()),transform:'rotate(-4.5deg)'}],{duration:RM?1:850,easing:'cubic-bezier(.76,0,.18,1)',fill:'both'});
+  a.onfinish=()=>{detail.style.visibility='hidden';a.cancel();detAnims.forEach(x=>x.cancel());detAnims=[];inkStart=0;isOpen=false;document.documentElement.style.overflow='';ring.focus({preventScroll:true})};
+}
+$('#dclose').onclick=closeDetail;
+function renderInk(now){
+  if(!inkStart)return;const e=now-inkStart;if(e>2600&&!RM)return;
+  for(const c of blobs){const p=clamp((e-(+c.dataset.d))/1250);c.setAttribute('r',(720*(1-Math.pow(1-p,3))).toFixed(1))}
+}
+
+/* cursore */
+const cur=$('#cur');
+function renderCursor(dt){
+  const k=RM?1:1-Math.exp(-16*dt);cx+=(mx-cx)*k;cy+=(my-cy)*k;
+  cur.style.transform=`translate3d(${cx}px,${cy}px,0)`;
+  const hr=heroEl.getBoundingClientRect();inHero=!isOpen&&mx>=0&&my>=hr.top&&my<=hr.bottom;
+  const sr=shelf.getBoundingClientRect();const scx=sr.left+sr.width/2,scy=sr.top+sr.height/2;
+  onCover=inHero&&Math.abs(mx-scx)<.55*d&&Math.abs(my-scy)<.55*H&&Math.abs(T-s)<.3;
+  const el=inHero?document.elementFromPoint(mx,my):null;
+  const overBtn=el&&el.closest('button,a')&&!el.closest('.tape');
+  cur.classList.toggle('off',!inHero);
+  cur.classList.toggle('open',onCover);
+  cur.classList.toggle('spine',!onCover&&!!hoverEl&&Math.abs(rel(hoverEl.v))>.5);
+  cur.classList.toggle('btn',!onCover&&!!overBtn);
+  const tY=onCover?(mx-scx)/(.55*d)*9:(mx>=0?(mx-W/2)/W*5:0), tX=onCover?-(my-scy)/(H/2)*6:0;
+  const kt=RM?1:1-Math.exp(-7*dt);tiltY+=(tY-tiltY)*kt;tiltX+=(tX-tiltX)*kt;
+}
+
+/* ---------- come funziona: schermate guidate dallo scroll ---------- */
+const ride=$('#come'), phone=$('#phone'), shots=$$('#phone img'), bigHub=$('#bigreel .hub'), bigreel=$('#bigreel');
+const STEPS=[
+ ['Lo scaffale','I tuoi audiolibri stanno in fila come cassette, ognuna con la sua etichetta. Lo scaffale ricorda dove eri rimasto e ti fa vedere quanto manca alla fine.'],
+ ['La custodia','Prima di ascoltarla, la cassetta la tieni in mano. Davanti c’è la copertina; girandola trovi la trama, chi legge, quanto dura e da dove arriva il libro.'],
+ ['Il mangianastri','La infili nel mangianastri e riparte dal punto esatto in cui l’avevi lasciata. È un mangianastri vero, in 3D, che giri con un dito.'],
+ ['Sul fianco','Il timer per addormentarsi, i segnalibri con le note e un tasto che rende la voce più chiara. Davanti, i salti di 30 secondi avanti e indietro.']
+];
+const rnum=$('#rnum'), rtitle=$('#rtitle'), rtext=$('#rtext'), rdash=$$('#rdash i');
+let rideCur=0, step=0, zTop=1;
+shots.forEach((im,i)=>{im.style.zIndex=i===0?1:0;if(i)im.style.clipPath='inset(100% 0 0 0)'});
+function rollNum(txt,dir){
+  const olds=[...rnum.children];const sp=document.createElement('span');sp.textContent=txt;
+  sp.style.transform=`translateY(${dir*100}%)`;sp.style.opacity=0;rnum.appendChild(sp);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{sp.style.transform='none';sp.style.opacity=1}));
+  olds.forEach(o=>{o.style.transform=`translateY(${-dir*100}%)`;o.style.opacity=0;setTimeout(()=>o.remove(),560)});
+}
+function showShot(k,dir){
+  const im=shots[k];zTop++;im.style.zIndex=zTop;
+  const from=dir>0?'inset(100% 0 0 0)':'inset(0 0 100% 0)';
+  im.style.clipPath='inset(0 0 0 0)';
+  if(!RM)im.animate([{clipPath:from,transform:'scale(1.06)'},{clipPath:'inset(0 0 0 0)',transform:'scale(1)'}],{duration:750,easing:'cubic-bezier(.76,0,.18,1)'});
+}
+let reelA=0;
+function renderRide(dt){
+  const r=ride.getBoundingClientRect();
+  if(r.bottom<0||r.top>innerHeight)return;
+  const total=ride.offsetHeight-innerHeight;
+  const target=clamp(-r.top/(total*.94))*4;
+  rideCur+=(target-rideCur)*(RM?1:1-Math.exp(-5*dt));
+  if(Math.abs(target-rideCur)<.0005)rideCur=target;
+  const t=rideCur, st=Math.min(3,Math.floor(t));
+  if(st!==step){const dir=st>step?1:-1;step=st;rollNum('0'+(st+1),dir);swap(rtitle,STEPS[st][0],dir);swap(rtext,STEPS[st][1],dir);rdash.forEach((x,i)=>x.classList.toggle('on',i===st));showShot(st,dir)}
+  const f=t-st;
+  phone.style.transform=`translateY(${(1-smooth(clamp(t/.6)))*14}svh) rotate(${(f-.5)*2.4}deg)`;
+  if(!RM)reelA+=dt*25+Math.abs(target-rideCur)*3;
+  bigHub.style.transform=`rotate(${reelA+t*90}deg)`;
+}
+
+/* ---------- fonti: scorrimento continuo ---------- */
+const track=$('#track');let set=[...track.children];
+function cloneSets(){for(let k=0;k<3;k++)set.forEach(n=>{const c=n.cloneNode(true);c.setAttribute('aria-hidden','true');track.appendChild(c)})}
+cloneSets();
+let mq=0,SETW=0;
+/* le fonti si leggono dalla pagina privacy: si modifica lì e cambia anche qui */
+(async()=>{
+  try{
+    const r=await fetch('privacy/index.html',{cache:'no-cache'});if(!r.ok)return;
+    const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+    const items=[...doc.querySelectorAll('#st-fonti li')].map(li=>({n:(li.querySelector('b')||{}).textContent,s:(li.querySelector('span')||{}).textContent})).filter(x=>x.n&&x.n.trim());
+    if(!items.length)return;
+    track.textContent='';
+    set=items.map(x=>{const d=document.createElement('div');d.className='src';const b=document.createElement('b');b.textContent=x.n.trim();const sm=document.createElement('small');sm.textContent=(x.s||'').trim();d.append(b,sm);track.appendChild(d);return d});
+    cloneSets();SETW=0;mq=0;
+  }catch(e){}
+})();
+const setW=()=>{const g=parseFloat(getComputedStyle(track).columnGap)||20;return set.reduce((a,n)=>a+n.offsetWidth+g,0)};
+function renderMarquee(dt){
+  if(RM)return;if(!SETW)SETW=setW();
+  mq-=Math.min(.1,dt)*90*Math.max(.75,innerWidth/1440);
+  if(-mq>SETW)mq+=SETW;
+  track.style.transform=`translate3d(${mq}px,0,0)`;
+}
+
+/* ---------- entrate ---------- */
+const STEPS_X=[13,63,69,66,57,47,40,32,26,22,17,13,10,7,5,3,1];
+const totX=STEPS_X.reduce((a,b)=>a+b,0);let accX=0;
+const SLIDE=[{transform:'translateX(-34vw)'}].concat(STEPS_X.map(v=>{accX+=v;return{transform:`translateX(${(-34*(1-accX/totX)).toFixed(3)}vw)`}}));
+const RISE=[87,71,61,51,42,34,28,21,17,13,9,6,5,2,1];const totR=RISE.reduce((a,b)=>a+b,0);
+function riseKF(dist){let acc=0;return [{transform:`translateY(${dist}px)`}].concat(RISE.map(v=>{acc+=v;return{transform:`translateY(${(dist*(1-acc/totR)).toFixed(2)}px)`}}))}
+const panels=$$('#fonti,#principi,#quaderno').map(p=>({p,head:p.querySelector('.p-head'),fades:[...p.querySelectorAll('.fade')],cards:[...p.querySelectorAll('.card')],done:false,cardsDone:new Set()}));
+function slideIn(P){
+  P.head.classList.add('in');
+  if(!RM)P.head.querySelector('h2').animate(SLIDE,{duration:530,easing:'linear',fill:'backwards'});
+  P.fades.forEach((f,i)=>f.animate([{opacity:0},{opacity:1}],{duration:RM?1:650,delay:RM?0:330+i*120,easing:'linear',fill:'both'}));
+}
+function rise(c,delay,mult){c.classList.add('in');if(!RM)c.animate(riseKF(Math.min(448,innerWidth*.31)*mult),{duration:550,delay,easing:'linear',fill:'backwards'})}
+const shotEls=$$('.shot');let shotsDone=new Set();
+function renderPanels(){
+  const vh=innerHeight, small=innerWidth<=820;
+  for(const P of panels){
+    const top=P.p.getBoundingClientRect().top;
+    if(!P.done&&top<vh*.62){P.done=true;
+      if(P.cards.length&&!small){rise(P.cards[0],0,1);setTimeout(()=>slideIn(P),RM?0:270);rise(P.cards[1],333,1);rise(P.cards[2],667,1);P.cards.forEach(c=>P.cardsDone.add(c))}
+      else slideIn(P);
+    }
+    if(small)for(const c of P.cards){if(!P.cardsDone.has(c)&&c.getBoundingClientRect().top<vh*.92){P.cardsDone.add(c);rise(c,0,1.2)}}
+  }
+  shotEls.forEach((el,i)=>{if(!shotsDone.has(el)&&el.getBoundingClientRect().top<vh*.9){shotsDone.add(el);rise(el,small?0:i*160,.6)}});
+}
+const cards=$$('.card');
+cards.forEach(c=>{
+  c.addEventListener('click',e=>{if(matchMedia('(hover: none)').matches&&!c.classList.contains('on')){e.preventDefault();cards.forEach(x=>x.classList.toggle('on',x===c))}});
+  c.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();const on=!c.classList.contains('on');cards.forEach(x=>x.classList.remove('on'));c.classList.toggle('on',on);c.querySelectorAll('.fill a').forEach(a=>a.tabIndex=on?0:-1)}});
+});
+
+/* finale */
+const fin=$('#scarica');
+$$('.f-text .fx').forEach((el,i)=>el.style.transitionDelay=(i*.08)+'s');
+function renderFin(){if(!fin.classList.contains('fin-on')&&fin.getBoundingClientRect().top<innerHeight*.72)fin.classList.add('fin-on')}
+
+/* entrata della pagina */
+function intro(){
+  if(RM)return;
+  for(const [sel,delay,y] of [['.top',0,-14],['#intro',120,24],['#tabs',260,14],['#shelf',340,30],['.cap-row',480,16]]){
+    $(sel).animate([{opacity:0,transform:`translateY(${y}px)`,filter:Math.abs(y)>20?'blur(10px)':'none'},{opacity:1,transform:'none',filter:'none'}],{duration:1000,delay,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+  }
+}
+
+/* ciclo */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  s+=(T-s)*(1-Math.exp(-(RM?60:(dragging?18:5.2))*dt));if(Math.abs(T-s)<1e-4)s=T;
+  if(Math.abs(s)>TOTAL*4){const sh=Math.round(s/TOTAL)*TOTAL;s-=sh;T-=sh}
+  const a=mod(Math.round(s),N);if(a!==active)setActive(a,Math.sign(T-s)||1);
+  renderCursor(dt);renderShelf(dt);renderInk(now);renderRide(dt);renderMarquee(dt);renderPanels();renderFin();
+  requestAnimationFrame(frame);
+}
+measure();setActive(0,0);
+addEventListener('resize',()=>{measure();SETW=0;setInd(BOOKS[active].c)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{setInd(BOOKS[active].c);SETW=0});
+intro();requestAnimationFrame(frame);
+window.__st={get s(){return s},set T(v){T=v},openDetail,closeDetail};
+})();
+</script>
 </body>
 </html>
