@@ -19,7 +19,7 @@ Nel sito c'è anche una pagina che di solito non si vede: l'elenco dei **contenu
 
 ## Se registri letture o podcast
 
-Se leggi ad alta voce, produci un podcast che ha un inizio e una fine, o curi un archivio di registrazioni libere, scrivimi a [greatdave902@gmail.com](mailto:greatdave902@gmail.com). Storytape è gratis e senza pubblicità, e lo resterà: sulla custodia di ogni cassetta c'è sempre scritto chi ha letto e da dove arriva.
+Se leggi ad alta voce, produci un podcast che ha un inizio e una fine, o curi un archivio di registrazioni libere, scrivimi a [storytape.official@gmail.com](mailto:storytape.official@gmail.com). Storytape è gratis e senza pubblicità, e lo resterà: sulla custodia di ogni cassetta c'è sempre scritto chi ha letto e da dove arriva.
 
-Buon ascolto,
+Buon ascolto,<br>
 Davide
