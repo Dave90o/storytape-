@@ -2,19 +2,19 @@
 import * as E from './engine.js';
 import * as DB from './db.js';
 import { Mp3Encoder } from './lib/lamejs.js';
-let P = null, noises = {}, rd = new E.Reader(DB.getPcm), mix = null, sess = 0;
+let P = null, noises = {}, gates = {}, rd = new E.Reader(DB.getPcm), mix = null, sess = 0;
 const prog = (id, v, w) => postMessage({ id, prog: v, w });
-async function loadNoise(p) { noises = {}; for (const t of p.tracks) { const c = p.clips.filter((x) => x.track === t.id).sort((a, b) => b.n - a.n)[0]; if (c) { const a = await DB.getAn(c.id); if (a) noises[t.id] = a.noise; } } }
+async function loadNoise(p) { noises = {}; for (const t of p.tracks) { const c = p.clips.filter((x) => x.track === t.id).sort((a, b) => b.n - a.n)[0]; if (c) { const a = await DB.getAn(c.id); if (a) noises[t.id] = a.noise; } } const an = {}; for (const c of p.clips) an[c.id] = await DB.getAn(c.id); gates = E.bleedGates(p, an); }
 const cmd = {
   async open({ p }) { P = p; await loadNoise(p); mix = null; return E.outLength(p); },
-  async play({ at, s }) { sess = s; mix = new E.Mixer(P, rd, noises); mix.seek(at * E.SR); return mix.len / E.SR; },
+  async play({ at, s }) { sess = s; mix = new E.Mixer(P, rd, noises, null, gates); mix.seek(at * E.SR); return mix.len / E.SR; },
   async pull({ n, s }) { if (s !== sess || !mix) return null; const m = mix, b = await m.pull(n); return b && s === sess ? { b, lv: m.levels } : null; },
   async analyze({ clip, id }) { const a = await E.analyze(clip, rd, (v) => prog(id, v)); await DB.putAn(clip.id, a); return a; },
   async spans({ track }) { // dove parla questa persona, a pezzi di 28 secondi al massimo
     const out = [], t = P.tracks.find((x) => x.id === track);
     for (const c of P.clips.filter((x) => x.track === track)) {
-      const a = await DB.getAn(c.id); if (!a) continue; const th = Math.max(Math.pow(10, (a.speech - 20) / 20) * 1.6, Math.pow(10, (a.floor + 8) / 20) * 2), pk = a.peaks, runs = [];
-      for (let i = 0; i < pk.length; i++) if (Math.pow(pk[i] / 255, 2) > th) { const l = runs[runs.length - 1]; if (l && i - l[1] < E.PPS * 0.7) l[1] = i; else runs.push([i, i]); }
+      const a = await DB.getAn(c.id); if (!a) continue; const th = Math.max(Math.pow(10, (a.speech - 20) / 20) * 1.6, Math.pow(10, (a.floor + 8) / 20) * 2), pk = a.peaks, runs = [], G = gates[track], g0 = Math.round((c.start + (t.offset || 0)) * E.PPS);
+      for (let i = 0; i < pk.length; i++) if (Math.pow(pk[i] / 255, 2) > th && !(G && G[g0 + i] < 0.6)) { const l = runs[runs.length - 1]; if (l && i - l[1] < E.PPS * 0.7) l[1] = i; else runs.push([i, i]); }
       const base = c.start + (t.offset || 0); let cur = null;
       for (const [x, y] of runs) { if (y - x < 3) continue; const s = Math.max(0, x / E.PPS - 0.25), e = Math.min(pk.length / E.PPS, y / E.PPS + 0.35); if (cur && e - cur.s < 27 && s - cur.e < 1.2) cur.e = e; else { cur = { s, e }; out.push(cur); } cur.base = base; cur.clip = c.id; }
     }
@@ -23,7 +23,7 @@ const cmd = {
   async pcm16({ span }) { const c = P.clips.find((x) => x.id === span.clip), n = Math.round((span.e - span.s) * E.SR), v = await rd.at(c, span.s, n), o = new Float32Array(Math.floor(n / 3)); let pk = 0; let a = 0, b = 0; for (let i = 0; i < o.length; i++) { const k = i * 3; const y = ((v[k - 1] || 0) + 2 * v[k] + 2 * (v[k + 1] || 0) + (v[k + 2] || 0)) / 6; o[i] = y; const m = Math.abs(y); if (m > pk) pk = m; } if (pk > 0.001) for (let i = 0; i < o.length; i++) o[i] *= 0.7 / pk; return o; },
   async silences({ gap, keep }) { const an = {}; for (const c of P.clips) an[c.id] = await DB.getAn(c.id); return E.findSilences(P, an, gap, keep); },
   async render({ id, fmt, lufs, kbps, tags, cover, only }) {
-    const m = new E.Mixer(P, rd, noises, only || null), L = new E.Loudness(), parts = []; let b; const w = fmt === 'mp3' ? 0.6 : 0.8;
+    const m = new E.Mixer(P, rd, noises, only || null, gates), L = new E.Loudness(), parts = []; let b; const w = fmt === 'mp3' ? 0.6 : 0.8;
     while ((b = await m.pull(48000 * 4))) { L.push(b); parts.push(new Blob([new Float32Array(b)])); prog(id, (m.pos / m.len) * w, 'Mescolo le voci'); }
     const v = L.value(), g = v > -69 && !only ? Math.pow(10, Math.max(-30, Math.min(30, lufs - v)) / 20) : 1, lim = new E.Limiter(g), out = [], enc = fmt === 'mp3' ? new Mp3Encoder(1, E.SR, kbps) : null; let tot = 0; const np = parts.length, after = new E.Loudness();
     for (let i = 0; i <= np; i++) {

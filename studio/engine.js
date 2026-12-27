@@ -78,7 +78,7 @@ export class Reader {
 }
 const FADE = 0.006;
 // voce di una traccia lungo il montaggio finale (tagli già applicati, con sfumature ai bordi)
-export async function readEdited(p, track, segs, rd, from, n) {
+export async function readEdited(p, track, segs, rd, from, n, gate) {
   const out = new Float32Array(n), clips = p.clips.filter((c) => c.track === track.id), t0 = from / SR, t1 = (from + n) / SR;
   for (const s of segs) {
     const len = s.b - s.a; if (s.o >= t1 || s.o + len <= t0) continue;
@@ -90,6 +90,7 @@ export async function readEdited(p, track, segs, rd, from, n) {
       const v = await rd.at(c, src0 - cs, i1 - i0);
       for (let i = 0; i < v.length; i++) out[i0 + i] += v[i];
     }
+    if (gate) for (let i = i0; i < i1; i++) { const q = Math.max(0, (src0 + (i - i0) / SR) * PPS - 0.5), j = Math.floor(q); if (j + 1 < gate.length) out[i] *= gate[j] + (gate[j + 1] - gate[j]) * (q - j); }
     for (const h of p.hush) if (h.track === track.id && h.b > src0 && h.a < src0 + (i1 - i0) / SR) {
       for (let i = i0; i < i1; i++) { const q = src0 + (i - i0) / SR, d = Math.max(h.a - q, q - h.b); if (d < FADE) out[i] *= Math.max(0, d / FADE); }
     }
@@ -250,7 +251,8 @@ class Chain {
 /* ---------- mix ---------- */
 export const PRE = Math.round(0.4 * SR);
 export class Mixer {
-  constructor(p, rd, noises = {}, only = null) {
+  constructor(p, rd, noises = {}, only = null, gates = {}) {
+    this.gates = gates;
     this.p = p; this.rd = rd; const { list, speechEnd } = segments(p); this.segs = list; this.speechEnd = speechEnd; this.len = Math.round(outLength(p) * SR);
     const solo = p.tracks.some((t) => t.solo); this.t = [];
     for (const t of p.tracks) if (only ? t.id === only : solo ? t.solo : !t.mute) this.t.push({ t, noise: noises[t.id], span: t.kind === 'music' ? musicSpan(p, t, speechEnd) : null });
@@ -261,7 +263,7 @@ export class Mixer {
     for (const x of this.t) { x.c = new Chain(x.t, x.noise); x.in = this.pos - PRE; x.skip = PRE + x.c.latency; x.q = new Float32Array(0); }
   }
   async src(x, from, n) {
-    if (x.t.kind !== 'music') return readEdited(this.p, x.t, this.segs, this.rd, from, n);
+    if (x.t.kind !== 'music') return readEdited(this.p, x.t, this.segs, this.rd, from, n, this.gates[x.t.id]);
     const o = new Float32Array(n), m = x.span; if (!m) return o; const c = this.p.clips.find((k) => k.track === x.t.id), a = from / SR - m.at;
     if (a < m.len && a + n / SR > 0) {
       const v = await this.rd.at(c, a, n), fi = x.t.fadeIn || 0.01, fo = x.t.fadeOut || 0.01;
@@ -333,6 +335,18 @@ export async function analyze(clip, rd, onp) {
   const srt = Float32Array.from(rms).sort(), top = srt[Math.floor(np * 0.95)] || 0, act = rms.filter((r) => r > top * 0.2);
   const speech = act.length ? Math.sqrt(act.reduce((s, r) => s + r * r, 0) / act.length) : 0;
   return { peaks, noise, speech: 20 * Math.log10(speech + 1e-9), floor: 20 * Math.log10((srt[Math.floor(np * 0.08)] || 0) + 1e-9) };
+}
+// rientri: quando in una traccia si sente piano la voce di un altro, quella traccia si abbassa
+export function bleedGates(p, an) {
+  const amt = p.bleed || 0, vs = p.tracks.filter((t) => t.kind !== 'music'), n = Math.ceil(sourceLength(p) * PPS) + 2, lv = {}, out = {}; if (!amt || vs.length < 2) return out;
+  for (const t of vs) { const l = (lv[t.id] = new Float32Array(n)); for (const c of p.clips) if (c.track === t.id && an[c.id]) { const a = an[c.id], g = Math.pow(10, -a.speech / 20), o = Math.round((c.start + (t.offset || 0)) * PPS); for (let i = 0; i < a.peaks.length; i++) if (o + i >= 0 && o + i < n) l[o + i] = Math.max(l[o + i], Math.pow(a.peaks[i] / 255, 2) * g); } }
+  const lo = db(-24 * amt);
+  for (const t of vs) {
+    const me = lv[t.id], b = new Uint8Array(n), g = new Float32Array(n).fill(1);
+    for (let i = 0; i < n; i++) { let o = 0; for (const u of vs) if (u !== t) for (let k = Math.max(0, i - 18); k <= Math.min(n - 1, i + 2); k++) if (lv[u.id][k] > o) o = lv[u.id][k]; let m = 0; for (let k = Math.max(0, i - 2); k <= Math.min(n - 1, i + 4); k++) if (me[k] > m) m = me[k]; if (o > 0.6 && m < o * 0.42) b[i] = 1; }
+    for (let i = 0; i < n; i++) { const c = b[i] && (b[i - 1] || b[i + 1]); g[i] = c ? Math.max(lo, (i ? g[i - 1] : 1) * 0.55) : 1; } for (let i = n - 2; i >= 0; i--) g[i] = Math.max(g[i], g[i + 1] * 0.5); out[t.id] = g;
+  }
+  return out;
 }
 // pause in cui tacciono tutti: restituisce i tagli da fare
 export function findSilences(p, an, minGap, keep) {

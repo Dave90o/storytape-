@@ -7,19 +7,21 @@ class Emitter { constructor() { this.h = {}; } on(k, f) { (this.h[k] ||= []).pus
 
 /* ---------- microfono ---------- */
 export class Mic extends Emitter {
-  async open({ headphones = true, deviceId } = {}) {
+  async open({ deviceId } = {}) {
     this.close(); try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch {}
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !headphones, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...(deviceId ? { deviceId: { exact: deviceId } } : {}) } });
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...(deviceId ? { deviceId: { exact: deviceId } } : {}) } });
     const AC = window.AudioContext || window.webkitAudioContext;
     const wire = async (o) => { this.ctx = new AC(o); await this.ctx.audioWorklet.addModule(new URL('./tap.js', import.meta.url)); this.src = this.ctx.createMediaStreamSource(this.stream); };
     try { await wire({ sampleRate: 48000 }); } catch { try { await this.ctx?.close(); } catch {} await wire({}); }
-    const n = (this.node = new AudioWorkletNode(this.ctx, 'tap', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' })), z = this.ctx.createGain(); z.gain.value = 0;
+    const n = (this.node = new AudioWorkletNode(this.ctx, 'tap', { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' })), z = this.ctx.createGain(); z.gain.value = 0; this.fars = new Map(); const out = this.ctx.createMediaStreamDestination(); n.connect(out); this.send = out.stream;
     this.src.connect(n).connect(z).connect(this.ctx.destination); this.sr = this.ctx.sampleRate; await this.ctx.resume();
-    n.port.onmessage = ({ data: d }) => { if (d.lv !== undefined) { this.seen = performance.now(); this.emit('level', d.lv); } if (d.first) this.emit('first'); if (d.pcm) this.emit('pcm', d.pcm); if (d.end !== undefined) this.emit('end', d.end); };
+    n.port.onmessage = ({ data: d }) => { if (d.lv !== undefined) { this.seen = performance.now(); this.emit('level', d.lv); } if (d.howl) this.emit('howl'); if (d.first) this.emit('first'); if (d.pcm) this.emit('pcm', d.pcm); if (d.end !== undefined) this.emit('end', d.end); };
     this.stream.getAudioTracks()[0].onended = () => this.emit('lost'); this.seen = performance.now();
     this.dog = setInterval(() => { if (performance.now() - this.seen > 2500) { this.emit('lost'); this.ctx.resume().catch(() => {}); } }, 1000);
     return this;
   }
+  // la voce che arriva serve a riconoscere il ritorno
+  listen(id, stream) { try { this.fars.get(id)?.disconnect(); this.fars.delete(id); if (stream && this.ctx) { const m = this.ctx.createMediaStreamSource(stream); m.connect(this.node, 0, 1); this.fars.set(id, m); } } catch {} }
   go() { this.node.port.postMessage('go'); }
   stop() { this.node.port.postMessage('end'); }
   close() { clearInterval(this.dog); this.stream?.getTracks().forEach((t) => t.stop()); this.ctx?.close().catch(() => {}); this.stream = this.ctx = null; }
@@ -46,18 +48,19 @@ class Net extends Emitter {
     p.on('open', () => { this.emit('net', 'ok'); this.ready?.(); });
     p.on('disconnected', () => { this.emit('net', 'riaggancio'); setTimeout(() => { if (!this.dead && this.peer === p && !p.destroyed) p.reconnect(); }, 1500); });
     p.on('error', (e) => { this.emit('neterr', e.type); if (this.dead || this.peer !== p) return; if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) setTimeout(() => { if (this.peer === p) this.boot(id); }, 4000); });
-    p.on('call', (c) => { c.answer(this.mic.stream); this.hear(c); });
+    p.on('call', (c) => { c.answer(this.mic.send); this.hear(c); });
     p.on('connection', (c) => this.incoming?.(c));
   }
-  call(id) { if (this.calls.has(id) || !this.peer || this.peer.destroyed) return; const c = this.peer.call(id, this.mic.stream); if (c) this.hear(c); }
+  call(id) { if (this.calls.has(id) || !this.peer || this.peer.destroyed) return; const c = this.peer.call(id, this.mic.send); if (c) this.hear(c); }
   hear(c) {
     this.calls.get(c.peer)?.close(); this.calls.set(c.peer, c);
-    c.on('stream', (s) => { let a = this.audio.get(c.peer); if (!a) { a = document.createElement('audio'); a.autoplay = true; a.playsInline = true; a.muted = this.quiet; document.body.append(a); this.audio.set(c.peer, a); } if (a.srcObject !== s) { a.srcObject = s; a.play().catch(() => this.emit('tap')); } this.emit('hearing', c.peer); });
-    c.on('close', () => { if (this.calls.get(c.peer) === c) { this.calls.delete(c.peer); this.audio.get(c.peer)?.remove(); this.audio.delete(c.peer); } });
+    c.on('stream', (s) => { let a = this.audio.get(c.peer); if (!a) { a = document.createElement('audio'); a.autoplay = true; a.playsInline = true; a.muted = this.quiet; document.body.append(a); this.audio.set(c.peer, a); } if (a.srcObject !== s) { a.srcObject = s; a.play().catch(() => this.emit('tap')); } this.mic.listen(c.peer, s); this.emit('hearing', c.peer); });
+    c.on('close', () => { if (this.calls.get(c.peer) === c) { this.calls.delete(c.peer); this.mic.listen(c.peer, null); this.audio.get(c.peer)?.remove(); this.audio.delete(c.peer); } });
   }
   setQuiet(q) { this.quiet = q; for (const a of this.audio.values()) a.muted = q; }
+  hush(ms) { for (const a of this.audio.values()) a.muted = true; clearTimeout(this.ht); this.ht = setTimeout(() => this.setQuiet(this.quiet), ms); }
   playAll() { for (const a of this.audio.values()) a.play().catch(() => {}); }
-  async swap(stream) { const t = stream.getAudioTracks()[0]; for (const c of this.calls.values()) { const s = c.peerConnection?.getSenders().find((x) => x.track?.kind === 'audio' || !x.track); await s?.replaceTrack(t); } }
+  async swap() { const t = this.mic.send.getAudioTracks()[0]; for (const [id, a] of this.audio) if (a.srcObject) this.mic.listen(id, a.srcObject); for (const c of this.calls.values()) { const s = c.peerConnection?.getSenders().find((x) => x.track?.kind === 'audio' || !x.track); await s?.replaceTrack(t); } }
   close() { this.dead = true; this.peer?.destroy(); for (const a of this.audio.values()) a.remove(); }
 }
 const send = (c, o) => { try { if (c.open) c.send(JSON.stringify(o)); } catch {} };
