@@ -2,7 +2,7 @@
 title: "Lato B: Carlo Collodi, il giornalista che voleva impiccare Pinocchio"
 description: "Prima di Pinocchio, Carlo Lorenzini è stato seminarista, soldato volontario, giornalista satirico e traduttore di fiabe. Il lato B dell'uomo che ha scritto il libro italiano più tradotto al mondo."
 tipo: divulgazione
-date: 2026-12-28 15:35:00 +0100
+date: 2026-12-28 15:00:00 +0100
 ---
 
 Sulle cassette c'è sempre un lato B. Di solito ci finiscono le canzoni meno famose, quelle che scopri solo se lasci girare il nastro. Con questa rubrica faccio lo stesso con le persone: prendo un nome che conoscono tutti e racconto la parte che di solito resta sull'altro lato. Comincio da Carlo Collodi, che il mese scorso ha compiuto duecento anni.
