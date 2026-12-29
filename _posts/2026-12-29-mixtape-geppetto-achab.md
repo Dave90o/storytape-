@@ -5,7 +5,7 @@ tipo: fantasia
 date: 2026-12-29 03:00:00 +0100
 ---
 
-*Questa è una storia inventata. I fatti veri sono nel riquadro in fondo.*
+*Mixtape è la rubrica in cui mescolo favole, romanzi e scrittori, come in una cassetta registrata in casa: un pezzo da un libro, uno da un altro, finché ne viene fuori una storia nuova. Quello che leggi qui sotto è inventato. Quello che c'è di vero lo trovi nel riquadro in fondo.*
 
 Non chiamatemi Polendina. Lo facevano i ragazzi del paese, per via della parrucca gialla, e io non l'ho mai sopportato. Chiamatemi capitano.
 
