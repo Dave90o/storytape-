@@ -25,7 +25,7 @@
     <nav><a href="/#come">Come funziona</a><a href="/articoli/">Articoli</a><a class="cta" href="https://play.google.com/store/apps/details?id=it.storytape" rel="noopener">Scarica</a></nav>
   </div>
   <div class="head">
-    <span class="tw">{% if page.tipo == "novità" %}Novità{% else %}Divulgazione{% endif %} · {{ page.date | date: "%-d" }} {{ mesi[m] }} {{ page.date | date: "%Y" }}</span>
+    <span class="tw">{% if page.tipo == "novità" %}Novità{% elsif page.tipo == "fantasia" %}Fantasia{% else %}Divulgazione{% endif %} · {{ page.date | date: "%-d" }} {{ mesi[m] }} {{ page.date | date: "%Y" }}</span>
     <h1>{{ page.title }}</h1>
     {% if page.description %}<p>{{ page.description }}</p>{% endif %}
   </div>

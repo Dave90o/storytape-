@@ -36,7 +36,7 @@ Il testo dell'articolo. Un paragrafo per ogni blocco, con una riga vuota in mezz
 
 ## Le due cose da ricordare
 
-- `tipo:` è `novità` (rilasci, collaborazioni) oppure `divulgazione` (concetti, storie).
+- `tipo:` è `novità` (rilasci, collaborazioni), `divulgazione` (concetti, storie vere) oppure `fantasia` (storie inventate, come la rubrica «Mixtape»).
 - Per un'immagine: caricala nella cartella `img/articoli/` e scrivi
   `![descrizione dell'immagine](/img/articoli/nome-file.webp)`.
   Se vuoi che sia anche l'anteprima quando condividi il link, aggiungi in cima

@@ -1,7 +1,7 @@
 ---
 title: "Mixtape: e se Geppetto fosse il capitano Achab?"
 description: "Un vecchio falegname che non riesce a dimenticare il mostro che l'ha inghiottito. Una storia inventata che mescola Pinocchio e Moby Dick, e poi quello che c'è di vero."
-tipo: divulgazione
+tipo: fantasia
 date: 2026-12-29 03:00:00 +0100
 ---
 

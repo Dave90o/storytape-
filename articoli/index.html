@@ -29,12 +29,12 @@ title: Articoli
 </header>
 <main class="elenco">
   <div class="filtri" role="group" aria-label="Filtra gli articoli">
-    <button class="on" data-f="tutti">Tutti</button><button data-f="divulgazione">Divulgazione</button><button data-f="novità">Novità</button>
+    <button class="on" data-f="tutti">Tutti</button><button data-f="divulgazione">Divulgazione</button><button data-f="novità">Novità</button><button data-f="fantasia">Fantasia</button>
   </div>
   <div class="arts">
     {% for post in site.posts %}{% assign m = post.date | date: "%-m" | minus: 1 %}
-    <a class="art" href="{{ post.url }}" data-tipo="{% if post.tipo == 'novità' %}novità{% else %}divulgazione{% endif %}">
-      <span class="tw">{% if post.tipo == "novità" %}Novità{% else %}Divulgazione{% endif %} · {{ post.date | date: "%-d" }} {{ mesi[m] }} {{ post.date | date: "%Y" }}</span>
+    <a class="art" href="{{ post.url }}" data-tipo="{% if post.tipo == 'novità' %}novità{% elsif post.tipo == 'fantasia' %}fantasia{% else %}divulgazione{% endif %}">
+      <span class="tw">{% if post.tipo == "novità" %}Novità{% elsif post.tipo == "fantasia" %}Fantasia{% else %}Divulgazione{% endif %} · {{ post.date | date: "%-d" }} {{ mesi[m] }} {{ post.date | date: "%Y" }}</span>
       <b>{{ post.title }}</b>
       <p>{{ post.description }}</p>
       <i><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
