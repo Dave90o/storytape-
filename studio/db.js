@@ -17,5 +17,5 @@ export const pcmKeys = async (clip) => (await req((await st('pcm')).getAllKeys(I
 export const putAn = async (clip, a) => { const s = await st('an', 'readwrite'); s.put(a, clip); return done(s); };
 export const getAn = async (clip) => req((await st('an')).get(clip));
 export async function dropClip(id) { const s = await st('pcm', 'readwrite'); s.delete(IDBKeyRange.bound([id, 0], [id, 1e9])); await done(s); const a = await st('an', 'readwrite'); a.delete(id); return done(a); }
-export async function dropProject(p) { for (const c of p.clips) await dropClip(c.id); const s = await st('projects', 'readwrite'); s.delete(p.id); return done(s); }
+export async function dropProject(p) { for (const id of new Set([...p.clips.map((c) => c.id), ...(p.own || [])])) await dropClip(id); const s = await st('projects', 'readwrite'); s.delete(p.id); return done(s); }
 export async function putLong(clip, int16) { for (let k = 0; k * CH < int16.length; k++) await putPcm(clip, k, int16.slice(k * CH, (k + 1) * CH).buffer); }

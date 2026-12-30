@@ -1,5 +1,6 @@
 import * as E from './engine.js';
 import * as DB from './db.js';
+import { recGaps } from './merge.js';
 import { Mic, Take, HostRoom, GuestRoom, rid, now } from './room.js';
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -72,7 +73,7 @@ async function studio(p) {
   const settle = () => { for (const c of p.clips) if (c.abs) c.start = (c.abs - p.t0) / 1000; };
   async function toggle() {
     const b = $('#rb'); b.disabled = true;
-    if (!rec) { rec = true; guard = true; wantAwake = true; awake(true); p.t0 ||= now(); (p.recs ||= []).push([T(), null]); t0rec = now(); start(); room.record(true); }
+    if (!rec) { rec = true; guard = true; wantAwake = true; awake(true); p.t0 ||= now(); const had = E.sourceLength(p); if (had && (!p.recs?.length || T() < had - 1)) { settle(); for (const c of p.clips) delete c.abs; if (!p.recs?.length) p.recs = [[0, had]]; p.t0 = now() - (had + 0.5) * 1000; } (p.recs ||= []).push([T(), null]); t0rec = now(); start(); room.record(true); }
     else { rec = false; p.recs[p.recs.length - 1][1] = T(); room.record(false); await take?.stop(); take = null; settle(); await DB.putProject(p); guard = false; toast('Registrazione salvata'); }
     $('#st').classList.toggle('rec', rec); $('#lamp').textContent = rec ? 'In registrazione' : 'In pausa'; b.textContent = rec ? '■ Ferma' : '● Riprendi'; b.disabled = false;
   }
@@ -85,7 +86,7 @@ async function studio(p) {
   $('#fin').onclick = async () => {
     if (rec) return toast('Prima ferma la registrazione'); if (!p.clips.some((c) => c.n)) return toast('Non c’è ancora niente da montare');
     if (pending()) { const b = $('#fin'); b.disabled = true; b.textContent = 'Aspetto l’audio…'; const lim = now() + 600000; let stuck = 0, was = 0; while (pending() && now() < lim && stuck < 40) { await new Promise((r) => setTimeout(r, 250)); const s = p.clips.reduce((x, c) => x + c.n, 0); stuck = s === was ? stuck + 1 : 0; was = s; } b.disabled = false; b.textContent = 'Vai al montaggio'; if (pending() && !(await ask('Manca un pezzo', 'L’audio di un ospite non è arrivato tutto. Chiedigli di riaprire il link: riparte da solo. Oppure monta con quello che c’è.', 'Monta lo stesso'))) return; }
-    room.bye(); settle(); const r = (p.recs || []).filter((x) => x[1]); if (r.length) { const ex = [[0, r[0][0]]]; for (let i = 1; i < r.length; i++) ex.push([r[i - 1][1], r[i][0]]); p.cuts = [...p.cuts, ...ex.filter(([a, b]) => b - a > 0.3)]; } p.fresh = true; await DB.putProject(p); quiet(); setTimeout(out, 600); editor(p);
+    room.bye(); settle(); p.gaps = E.normCuts([...(p.gaps || []), ...recGaps(p.recs, 0)], E.sourceLength(p)); p.cuts = E.normCuts([...p.cuts, ...p.gaps], E.sourceLength(p)); p.fresh = true; await DB.putProject(p); quiet(); setTimeout(out, 600); editor(p);
   };
   try { const q = await navigator.storage.estimate(), f = (q.quota - q.usage) / 1e6; if (f < 1500) alert(`Spazio libero per circa ${Math.floor(f / 6 / 3)} minuti con tre voci. Elimina qualche vecchia intervista se ti serve di più.`); } catch {}
   if (!(await openMic())) return; room = new HostRoom(p.code, mic, p, save);
@@ -132,6 +133,6 @@ function download(blob, name) { const u = URL.createObjectURL(blob), a = documen
 const fname = (s) => s.normalize('NFC').replace(/[^\p{L}\p{N} _.-]+/gu, '').trim().slice(0, 70) || 'intervista';
 
 import('./editor.js').then((m) => { ed = m.default; ready(); }); let ed, ready; const loaded = new Promise((r) => (ready = r));
-async function editor(p) { await loaded; await repair(p); ed({ p, app, $, esc, head, mmss, toast, ask, work, DB, E, home, studio, addFile, bundle, download, fname, COL, store, rid }); }
+async function editor(p) { await loaded; await repair(p); ed({ p, app, $, esc, head, mmss, toast, ask, work, DB, E, home, studio, addFile, readBundle, bundle, download, fname, COL, store, rid }); }
 const code = location.hash.slice(1); /^[a-z0-9]{10}$/.test(code) ? guest(code) : home();
 window.addEventListener('hashchange', () => { if (/^#[a-z0-9]{10}$/.test(location.hash)) location.reload(); });
